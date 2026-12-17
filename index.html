@@ -1,319 +1,1806 @@
 <!doctype html>
-<html lang="en">
+<html lang="id" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
-    <meta http-equiv="Expires" content="0" />
-    <title>Cookie check</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <title>Yans Studio — powered by YouTube</title>
+    <meta
+      name="description"
+      content="Yans Studio powered by YouTube: pemutar YouTube bebas iklan, bisa tanpa login atau login akun YouTube, mode khusus audio, serta pemutaran mini dan latar belakang."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
       :root {
-        color-scheme: light dark;
+        --font-display: 'Outfit', system-ui, sans-serif;
+        --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       }
-
       body {
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        background: light-dark(#F8F8F7, #191919);
-        color: light-dark(#1f1f1f, #e3e3e3);
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-        min-height: 100vh;
+        font-family: var(--font-sans);
+        background-color: #0b0d11;
+        color: #f1f5f9;
         margin: 0;
-        padding: 20px;
-        text-align: center;
       }
-
-      .container {
-        background: light-dark(#FFFFFF, #1F1F1F);
-        padding: 32px;
-        border-radius: 16px;
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        max-width: min(80%, 500px);
-        width: 100%;
-        color: light-dark(#2B2D31, #D4D4D4);
+      h1, h2, h3, .font-display {
+        font-family: var(--font-display);
       }
-
-      h1 {
-        font-size: 20px;
-        font-weight: 500;
-        margin-top: 1rem;
-        margin-bottom: 1rem;
-        color: light-dark(#2B2D31, #D4D4D4);
+      .font-mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
       }
-
-      p {
-        font-size: 14px;
-        color: light-dark(#2B2D31, #D4D4D4);
-        line-height: 21px;
-        margin: 0 0 1.5rem 0;
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
       }
-
-      .icon {
-        margin-bottom: 1rem;
-        line-height: 0;
+      ::-webkit-scrollbar-track {
+        background: transparent;
       }
-
-      .button-container {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 2rem;
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.22);
+        border-radius: 4px;
       }
-
-      button {
-        background-color: light-dark(#fff, #323232);
-        color: light-dark(#2B2D31, #FCFCFC);
-        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
-        border-radius: 12px;
-        padding: 8px 12px;
-        font-size: 14px;
-        line-height: 21px;
-        cursor: pointer;
-        transition: background-color 0.2s;
-        font-weight: 400;
-        font-family: 'Inter', Helvetica, Arial, sans-serif;
-        width: 100%;
+      @keyframes eq-pulse {
+        0%, 100% { transform: scaleY(0.28); }
+        50% { transform: scaleY(1); }
       }
-
-      button:hover {
-        background-color: light-dark(#EAEAEB, #424242);
+      .eq-bar {
+        transform-origin: bottom;
+        animation: eq-pulse 0.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
       }
-
-      .hidden {
-        display: none;
+      .eq-bar-paused {
+        transform: scaleY(0.24);
+        transition: transform 200ms ease;
       }
-
-      /* Loading Spinner Animation */
-      .spinner {
-        margin: 0 auto 1.5rem auto;
-        width: 40px;
-        height: 40px;
-        border: 4px solid light-dark(#f0f0f0, #262626);
-        border-top: 4px solid light-dark(#076eff, #87a9ff); /* Blue color */
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-
-      .logo {
-        border-radius: 10px;
-        display: block;
-        margin: 0 auto 2rem auto;
-      }
-
-      .logo.hidden {
-        display: none;
-      }
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
+      @media (prefers-reduced-motion: reduce) {
+        .eq-bar { animation: none; transform: scaleY(0.55); }
       }
     </style>
-  </head>
-  <body>
-    <div class="container">
-      <img
-        class="logo"
-        src="https://www.gstatic.com/images/branding/productlogos/ai_studio/v1/web-512dp/logo_ai_studio_color_1x_web_512dp.png"
-        alt="AI Studio Logo"
-        width="256"
-        height="256"
-      />
-      <div class="spinner"></div>
-      <div id="error-ui" class="hidden">
-        <div class="icon">
-          <svg
-            version="1.1"
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="48px"
-            height="48px"
-            fill="#D73A49"
-          >
-            <path
-              d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
-            />
+  <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+  <body class="bg-[#0B0D11] text-[#F1F5F9] antialiased selection:bg-rose-500/30">
+    <!-- Top Bar (3-Zone Single Row) -->
+    <header class="sticky top-0 z-30 h-16 bg-[#0B0D11]/95 backdrop-blur-md border-b border-white/[0.08] px-4 md:px-6 flex items-center justify-between gap-4 md:gap-8">
+      <div class="flex items-center gap-3 shrink-0">
+        <button
+          id="btn-menu"
+          type="button"
+          aria-label="Menu"
+          class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
+        </button>
+
+        <button
+          id="btn-brand"
+          type="button"
+          class="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
+        >
+          <span class="w-8 h-8 rounded-lg bg-rose-600 flex items-center justify-center text-white shrink-0">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </span>
+          <span class="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap">
+            Yans Studio <span class="hidden sm:inline text-xs font-medium text-slate-400">powered by YouTube</span>
+          </span>
+        </button>
+      </div>
+
+      <form
+        id="search-form"
+        class="flex-1 max-w-xl flex items-center bg-[#13161C] border border-white/[0.1] focus-within:border-rose-500/60 rounded-xl overflow-hidden transition-colors"
+      >
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Cari video, musik, podcast, atau tempel link YouTube..."
+          class="w-full bg-transparent px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none"
+        />
+        <button
+          type="submit"
+          aria-label="Cari"
+          class="px-4 py-2 bg-white/[0.05] hover:bg-white/[0.1] border-l border-white/[0.08] text-slate-200 transition-colors shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <path stroke-linecap="round" d="m21 21-4.3-4.3" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="relative shrink-0 flex items-center gap-2">
+        <button
+          id="btn-account-header"
+          type="button"
+          class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0"
+        >
+          Login YouTube
+        </button>
+      </div>
+    </header>
+
+    <div class="flex min-h-[calc(100vh-4rem)]">
+      <!-- Desktop Sidebar -->
+      <aside
+        id="desktop-sidebar"
+        class="hidden md:flex flex-col w-60 shrink-0 border-r border-white/[0.06] bg-[#0B0D11] p-3 gap-1"
+      >
+        <nav id="sidebar-nav" class="space-y-1"></nav>
+        <div class="mt-auto pt-4 border-t border-white/[0.06] px-1 space-y-2">
+          <button
+            id="btn-sidebar-audio"
+            type="button"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium border bg-[#13161C] border-white/[0.08] text-slate-300 hover:text-white transition-colors"
+          >
+            <span>Audio Saja</span>
+            <span id="sidebar-audio-state" class="font-mono-num">OFF</span>
+          </button>
+          <button
+            id="btn-open-settings"
+            type="button"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium bg-[#13161C] border border-white/[0.08] text-slate-300 hover:text-white transition-colors"
+          >
+            <span>Pengaturan Login & API</span>
+          </button>
+          <p class="text-[11px] text-slate-500 px-1 pt-1">Yans Studio · powered by YouTube</p>
         </div>
-        <div id="stepOne" class="text-container">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
-          </p>
-          <div class="button-container">
-            <button id="authInSeparateWindowButton" onclick="redirectToReturnUrl(true)">Authenticate in new window</button>
+      </aside>
+
+      <!-- Mobile Drawer -->
+      <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
+        <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-black/70"></div>
+        <aside class="relative w-64 max-w-[80vw] h-full bg-[#13161C] border-r border-white/[0.08] p-4 flex flex-col gap-2 z-10">
+          <div class="flex items-center justify-between pb-3 mb-2 border-b border-white/[0.08]">
+            <span class="font-display text-base font-bold text-white">Yans Studio</span>
+            <button id="btn-close-drawer" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
+          <nav id="mobile-sidebar-nav" class="space-y-1 flex-1"></nav>
+          <button
+            id="btn-mobile-audio"
+            type="button"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium bg-white/[0.06] text-slate-200 hover:text-white"
+          >
+            <span>Audio Saja</span>
+            <span id="mobile-audio-state" class="font-mono-num">OFF</span>
+          </button>
+          <button
+            id="btn-mobile-settings"
+            type="button"
+            class="w-full px-3 py-2.5 rounded-xl text-xs font-medium bg-white/[0.06] text-slate-200 hover:text-white text-left"
+          >
+            Pengaturan Login & API
+          </button>
+        </aside>
+      </div>
+
+      <!-- Main Viewport -->
+      <main id="main-content" class="flex-1 min-w-0 pb-28"></main>
+    </div>
+
+    <!-- Floating Mini-Player -->
+    <div
+      id="mini-player"
+      class="hidden fixed bottom-3 right-3 left-3 sm:left-auto sm:w-[340px] z-40 bg-[#13161C]/95 backdrop-blur-md border border-white/[0.12] rounded-xl shadow-2xl overflow-hidden"
+    >
+      <div id="mini-video-slot" class="w-full aspect-video bg-black hidden"></div>
+      <div class="h-0.5 w-full bg-white/10">
+        <div id="mini-progress" class="h-full bg-rose-500 transition-[width] duration-200" style="width: 0%"></div>
+      </div>
+      <div class="p-3 flex items-center gap-3">
+        <img
+          id="mini-thumb"
+          src=""
+          alt=""
+          referrerpolicy="no-referrer"
+          class="w-11 h-11 rounded-lg object-cover bg-[#1A1E26] shrink-0 hidden"
+        />
+        <div id="mini-meta" class="min-w-0 flex-1 cursor-pointer">
+          <p id="mini-title" class="text-xs font-semibold text-white truncate"></p>
+          <p id="mini-channel" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
         </div>
-        <div id="stepTwo" class="text-container hidden">
-          <h1>Action required to load your app</h1>
-          <p>
-            It looks like your browser is blocking a required security cookie, which is common on
-            older versions of iOS and Safari.
-          </p>
-          <div class="button-container">
-            <button id="interactButton" onclick="redirectToReturnUrl(false)">Close and continue</button>
-          </div>
-        </div>
-        <div id="stepThree" class="text-container hidden">
-          <h1>Almost there!</h1>
-          <p>
-            Grant permission for the required security cookie below.
-          </p>
-          <div class="button-container">
-            <button id="grantPermissionButton" onclick="grantStorageAccess()">Grant permission</button>
-          </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="mini-btn-audio" type="button" title="Mode Audio Saja" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+            </svg>
+          </button>
+          <button id="mini-btn-play" type="button" aria-label="Putar atau jeda" class="p-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">
+            <span id="mini-play-icon"></span>
+          </button>
+          <button id="mini-btn-next" type="button" aria-label="Berikutnya" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="5 4 15 12 5 20 5 4" />
+              <line x1="19" y1="5" x2="19" y2="19" />
+            </svg>
+          </button>
+          <button id="mini-btn-expand" type="button" aria-label="Perbesar" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/[0.08]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+          <button id="mini-btn-close" type="button" aria-label="Tutup" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-white/[0.08]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
+
+    <!-- Settings Modal (Optional Client ID for Google Login on user's own website) -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+      <div class="w-full max-w-md bg-[#13161C] border border-white/[0.12] rounded-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-semibold text-white">Pengaturan Login Akun YouTube</h2>
+          <button id="btn-close-settings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Yans Studio bekerja penuh tanpa login. Jika ingin menghubungkan akun YouTube Anda (Langganan, Disukai, Playlist) di website Anda sendiri, masukkan Google OAuth Client ID Anda di bawah ini.
+        </p>
+        <div class="space-y-3">
+          <label class="block">
+            <span class="text-xs font-medium text-slate-300">Google OAuth Client ID (Opsional)</span>
+            <input
+              id="input-client-id"
+              type="text"
+              placeholder="1234567890-xxxx.apps.googleusercontent.com"
+              class="mt-1.5 w-full rounded-xl bg-[#0B0D11] border border-white/[0.12] px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500"
+            />
+          </label>
+          <label class="block">
+            <span class="text-xs font-medium text-slate-300">YouTube Data API Key (Opsional)</span>
+            <input
+              id="input-api-key"
+              type="text"
+              placeholder="AIza..."
+              class="mt-1.5 w-full rounded-xl bg-[#0B0D11] border border-white/[0.12] px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500"
+            />
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="btn-cancel-settings" type="button" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/[0.06]">
+            Batal
+          </button>
+          <button id="btn-save-settings" type="button" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white">
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single Persistent YouTube Player Host -->
+    <div
+      id="yans-studio-yt-host"
+      style="position:fixed;bottom:0;right:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden;"
+    >
+      <div id="yans-studio-yt-target" class="w-full h-full"></div>
+      <div
+        id="ad-shield-overlay"
+        class="hidden absolute inset-0 bg-[#0B0D11] flex flex-col items-center justify-center gap-2 z-10 text-center px-4"
+      >
+        <span class="text-sm font-semibold text-white">Pelindung Bebas Iklan Aktif</span>
+        <span class="text-xs text-slate-400">Menunggu aliran video utama...</span>
+      </div>
+    </div>
+
     <script>
-      const AUTH_FLOW_TEST_COOKIE_NAME = '__SECURE-aistudio_auth_flow_may_set_cookies';
-      const COOKIE_VALUE = 'true';
+      (() => {
+        'use strict';
 
-      function getCookie(name) {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-          let cookie = cookies[i].trim();
-          if (cookie.startsWith(name + '=')) {
-            return cookie.substring(name.length + 1);
+        const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
+        const STORAGE_PREFS = 'yans_studio_prefs_v1';
+        const STORAGE_HISTORY = 'yans_studio_history_v1';
+        const STORAGE_CONFIG = 'yans_studio_config_v1';
+
+        const PIPED_MIRRORS = [
+          'https://api.piped.private.coffee',
+        ];
+
+        const STARTER_CATALOG = {
+          all: [
+            { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+            { id: 'UV0mhY2Dxr0', title: 'Nature Relaxation Film 4K - Peaceful Relaxing Music - Nature 4k Video UltraHD', channelTitle: 'Relaxation Film', durationText: '3:01:40', durationSeconds: 10900, viewsText: '12,5 jt ditonton', publishedText: 'Relaksasi' },
+            { id: '5qap5aO4i9A', title: 'lofi hip hop radio - beats to study/relax to', channelTitle: 'Lofi Girl', durationText: '3:00:00', durationSeconds: 10800, viewsText: 'Musik Fokus', publishedText: 'Musik' },
+            { id: 'LXb3EKWsInQ', title: 'COSTA RICA IN 4K 60fps HDR (Ultra HD)', channelTitle: 'Jacob + Katie Schwarz', durationText: '5:14', durationSeconds: 314, viewsText: '4K HDR', publishedText: 'Edukasi' },
+            { id: 'BHACKCNDMW8', title: '3 Hours of Amazing Nature Scenery & Relaxing Music for Stress Relief', channelTitle: 'Cat Trumpet', durationText: '3:00:00', durationSeconds: 10800, viewsText: '4K Alam', publishedText: 'Musik' },
+            { id: '4xDzrJKXOOY', title: 'synthwave radio - chill synth / retro beats', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+            { id: 'DWcJFNfaw9c', title: 'lofi hip hop radio - beats to sleep/chill to', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+            { id: '7NOSDKb0HlU', title: 'Chillhop Radio - jazzy & lofi hip hop beats', channelTitle: 'Chillhop Music', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Musik Santai', publishedText: 'Musik' },
+          ],
+          music: [
+            { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study to', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+            { id: '7NOSDKb0HlU', title: 'Chillhop Radio - jazzy & lofi hip hop beats', channelTitle: 'Chillhop Music', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+            { id: '4xDzrJKXOOY', title: 'synthwave radio - chill synth / retro beats', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+            { id: 'DWcJFNfaw9c', title: 'lofi hip hop radio - beats to sleep/chill to', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Siaran langsung', publishedText: 'Musik' },
+          ],
+          podcast: [
+            { id: 'UV0mhY2Dxr0', title: 'Ambient Soundscape & Focus Audio 4K', channelTitle: 'Relaxation Film', durationText: '3:01:40', durationSeconds: 10900, viewsText: 'Audio Panjang', publishedText: 'Podcast & Audio' },
+            { id: 'BHACKCNDMW8', title: 'Deep Focus Nature Acoustic Session (3 Hours)', channelTitle: 'Cat Trumpet', durationText: '3:00:00', durationSeconds: 10800, viewsText: '3 Jam', publishedText: 'Podcast & Audio' },
+          ],
+          tech: [
+            { id: 'LXb3EKWsInQ', title: '4K 60fps HDR Display Calibration & Showcase', channelTitle: 'Jacob + Katie Schwarz', durationText: '5:14', durationSeconds: 314, viewsText: '4K HDR', publishedText: 'Teknologi' },
+          ],
+          gaming: [
+            { id: '4xDzrJKXOOY', title: 'Synthwave Gaming Soundtrack Radio', channelTitle: 'Lofi Girl', durationText: 'LIVE', durationSeconds: 0, viewsText: 'Audio Gaming', publishedText: 'Gaming' },
+          ],
+          education: [
+            { id: 'LXb3EKWsInQ', title: 'Eksplorasi Ekosistem Tropis 4K Ultra HD', channelTitle: 'Jacob + Katie Schwarz', durationText: '5:14', durationSeconds: 314, viewsText: 'Dokumenter', publishedText: 'Edukasi' },
+          ],
+        };
+
+        const CATEGORIES = [
+          { id: 'all', label: 'Semua', query: '' },
+          { id: 'music', label: 'Musik', query: 'lagu pop indonesia terbaru musik santai lofi' },
+          { id: 'podcast', label: 'Podcast', query: 'podcast indonesia inspirasi diskusi' },
+          { id: 'tech', label: 'Teknologi', query: 'review gadget laptop coding ai indonesia' },
+          { id: 'gaming', label: 'Gaming', query: 'gameplay walkthrough esports indonesia' },
+          { id: 'education', label: 'Edukasi', query: 'sains sejarah dokumenter 4k' },
+        ];
+
+        const state = {
+          section: 'home', // home | subscriptions | liked | playlists | playlistDetail | channelDetail | history | queue | search | watch
+          lastSection: 'home',
+          category: 'all',
+          searchQuery: '',
+          videos: [],
+          searchResults: [],
+          loading: false,
+          currentVideo: null,
+          queue: [],
+          history: loadJson(STORAGE_HISTORY, []),
+          prefs: loadJson(STORAGE_PREFS, {
+            audioOnly: false,
+            sponsorBlockEnabled: true,
+            volume: 90,
+            playbackRate: 1,
+            repeatMode: 'off',
+          }),
+          config: loadJson(STORAGE_CONFIG, { clientId: '', apiKey: '' }),
+          accessToken: null,
+          userProfile: null,
+          subscriptions: [],
+          likedVideos: [],
+          playlists: [],
+          selectedPlaylist: null,
+          playlistVideos: [],
+          selectedChannelTitle: '',
+          channelVideos: [],
+          isMinimized: false,
+          isPlaying: false,
+          isBuffering: false,
+          currentTime: 0,
+          duration: 0,
+          isMuted: false,
+          sponsorSegments: [],
+          skippedUuids: new Set(),
+          sleepSec: null,
+          sleepOnEnd: false,
+          wakeLock: null,
+          wakeLockActive: false,
+          adShield: false,
+          rightTab: 'related',
+          relatedVideos: [],
+          watchDetails: null,
+        };
+
+        let ytPlayer = null;
+        let ytReadyPromise = null;
+        let stageSlotEl = null;
+        let stageObserver = null;
+        let tokenClient = null;
+
+        function loadJson(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return fallback;
+            const parsed = JSON.parse(raw);
+            return Array.isArray(fallback)
+              ? (Array.isArray(parsed) ? parsed : fallback)
+              : Object.assign({}, fallback, parsed);
+          } catch {
+            return fallback;
           }
         }
-        return null;
-      }
+        function saveJson(key, val) {
+          try {
+            localStorage.setItem(key, JSON.stringify(val));
+          } catch {}
+        }
 
-      function setAuthFlowTestCookie() {
-        // Set the cookie's TTL to 1 minute. This is a short lived cookie because it is only used
-        // when the user does not have an auth token or their auth token needs to be reset.
-        // Making this cookie too long-lived allows the user to get into a state where they can't
-        // mint a new auth token.
-        document.cookie = `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}; Path=/; Secure; SameSite=None; Domain=${window.location.hostname}; Partitioned; Max-Age=60;`;
-      }
-
-      /**
-       * Returns true if the test cookie is set, false otherwise.
-       */
-      function authFlowTestCookieIsSet() {
-        return getCookie(AUTH_FLOW_TEST_COOKIE_NAME) === COOKIE_VALUE;
-      }
-
-      /**
-       * Returns the return_url query param as a URL if it has the same scheme and origin as this
-       * page, or null otherwise. The auth script only sends users here with a return url on the
-       * applet's own origin, so any other url (another site, or a scheme such as javascript:,
-       * data: or blob:) is rejected.
-       */
-      function getSameOriginReturnUrl() {
-        const returnUrlStr = new URLSearchParams(window.location.search).get('return_url');
-        if (!returnUrlStr) {
+        function extractVideoId(input) {
+          const trimmed = String(input || '').trim();
+          if (VIDEO_ID_RE.test(trimmed)) return trimmed;
+          try {
+            const u = new URL(trimmed);
+            if (u.hostname.includes('youtu.be')) {
+              const id = u.pathname.replace('/', '').slice(0, 11);
+              if (VIDEO_ID_RE.test(id)) return id;
+            }
+            const v = u.searchParams.get('v');
+            if (v && VIDEO_ID_RE.test(v)) return v;
+            const parts = u.pathname.split('/').filter(Boolean);
+            for (const p of parts) {
+              if (VIDEO_ID_RE.test(p)) return p;
+            }
+          } catch {}
           return null;
         }
-        let returnUrl;
-        try {
-          returnUrl = new URL(returnUrlStr);
-        } catch (err) {
-          return null;
-        }
-        if (
-          returnUrl.protocol !== window.location.protocol ||
-          returnUrl.origin !== window.location.origin
-        ) {
-          return null;
-        }
-        return returnUrl;
-      }
 
-      /**
-       * Redirects to the return url. If autoClose is true, then the return url will be opened in a
-       * new window, and it will be closed automatically when the page loads.
-       * Options:
-       *   storageAccessGranted: if true, appends __storage_access_granted=1 to
-       *   the return url so the Lua auth script can set the test cookie
-       *   server-side (needed for Safari/iOS where document.cookie is blocked).
-       */
-      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
-        const returnUrl = getSameOriginReturnUrl();
-        if (!returnUrl) {
-          console.error('Return URL blocked: it must be on the same origin as this page');
-          return;
+        function formatSec(sec) {
+          if (!Number.isFinite(sec) || sec < 0) return '0:00';
+          const t = Math.floor(sec);
+          const h = Math.floor(t / 3600);
+          const m = Math.floor((t % 3600) / 60);
+          const s = t % 60;
+          return h > 0
+            ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+            : `${m}:${String(s).padStart(2, '0')}`;
         }
 
-        if (storageAccessGranted) {
-          returnUrl.searchParams.set('__storage_access_granted', '1');
+        function parseIsoDuration(iso) {
+          if (!iso) return { text: '', seconds: 0 };
+          const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+          if (!m) return { text: '', seconds: 0 };
+          const h = parseInt(m[1] || '0', 10);
+          const min = parseInt(m[2] || '0', 10);
+          const s = parseInt(m[3] || '0', 10);
+          const total = h * 3600 + min * 60 + s;
+          return { text: total > 0 ? formatSec(total) : 'LIVE', seconds: total };
         }
 
-        if (autoClose) {
-          returnUrl.searchParams.set('__auto_close', '1');
-          const url = new URL(window.location.href);
-          url.searchParams.set('return_url', returnUrl.toString());
-          // Land on the cookie check page first, so the user can interact with it before proceeding
-          // to the return url where cookies can be set.
-          window.open(url.toString(), '_blank');
-          const hasAccess = await document.hasStorageAccess();
-          document.querySelector('#stepOne').classList.add('hidden');
-          if (!hasAccess) {
-            document.querySelector('#stepThree').classList.remove('hidden');
-          } else {
-            window.location.reload();
+        function el(tag, className, text) {
+          const node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text !== undefined && text !== null) node.textContent = String(text);
+          return node;
+        }
+
+        function directThumb(id) {
+          return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+        }
+
+        function safeUrl(url, fallback) {
+          if (typeof url === 'string' && url.startsWith('https://')) return url;
+          return fallback || '';
+        }
+
+        async function fetchPipedJson(path) {
+          for (const base of PIPED_MIRRORS) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 5500);
+            try {
+              const res = await fetch(`${base}${path}`, { signal: ctrl.signal });
+              clearTimeout(timer);
+              if (res.ok) return await res.json();
+            } catch {
+              clearTimeout(timer);
+            }
           }
-        } else {
-          window.location.href = returnUrl.toString();
+          return null;
         }
-      }
 
-      /**
-       * Grants the browser permission to set cookies. If successful, then it redirects to the
-       * return url.
-       */
-      async function grantStorageAccess() {
-        try {
-          await document.requestStorageAccess();
-          // Recent Safari/iOS versions block document.cookie entirely in
-          // cross-site iframes, even after requestStorageAccess(). Only
-          // server-side Set-Cookie headers work. Signal to the Lua auth script
-          // via query param so it can set the test cookie server-side.
-          redirectToReturnUrl(false, /* storageAccessGranted= */ true);
-        } catch (err) {
-          console.log('error after button click: ', err);
+        function normalizePipedItem(item) {
+          if (!item || !item.url) return null;
+          const m = String(item.url).match(/v=([a-zA-Z0-9_-]{11})/);
+          const id = m ? m[1] : null;
+          if (!id) return null;
+          const sec = Number(item.duration) || 0;
+          return {
+            id,
+            title: item.title || 'Video YouTube',
+            channelTitle: item.uploaderName || 'YouTube',
+            thumbnail: directThumb(id),
+            durationText: sec > 0 ? formatSec(sec) : 'LIVE',
+            durationSeconds: sec,
+            viewsText: item.views > 0 ? `${Number(item.views).toLocaleString('id-ID')} ditonton` : '',
+            publishedText: item.uploadedDate || '',
+          };
         }
-      }
 
-      /**
-       * Verifies that the browser can set cookies. If it can, then it redirects to the return url.
-       * If it can't, then it shows the error UI.
-       */
-      function verifyCanSetCookies() {
-        setAuthFlowTestCookie();
-        if (authFlowTestCookieIsSet()) {
-          // Check if we are on the auto-close flow, and if so show the interact button.
-          const returnUrl = getSameOriginReturnUrl();
-          const autoClose = returnUrl !== null && returnUrl.searchParams.has('__auto_close');
-          if (autoClose) {
-            document.querySelector('#stepOne').classList.add('hidden');
-            document.querySelector('#stepTwo').classList.remove('hidden');
+        async function fetchVideosForQuery(query, fallbackCat) {
+          if (state.accessToken || state.config.apiKey) {
+            try {
+              const isTrending = !query;
+              const endpoint = isTrending
+                ? 'https://www.googleapis.com/youtube/v3/videos'
+                : 'https://www.googleapis.com/youtube/v3/search';
+              const params = new URLSearchParams(
+                isTrending
+                  ? { part: 'snippet,contentDetails,statistics', chart: 'mostPopular', regionCode: 'ID', maxResults: '24' }
+                  : { part: 'snippet', type: 'video', maxResults: '24', q: query }
+              );
+              const headers = {};
+              if (state.accessToken) headers.Authorization = `Bearer ${state.accessToken}`;
+              else params.set('key', state.config.apiKey);
+
+              const res = await fetch(`${endpoint}?${params.toString()}`, { headers });
+              if (res.ok) {
+                const json = await res.json();
+                const list = (json.items || []).map((it) => {
+                  const vidId = typeof it.id === 'string' ? it.id : it.id?.videoId;
+                  const dur = parseIsoDuration(it.contentDetails?.duration);
+                  return {
+                    id: vidId,
+                    title: it.snippet.title,
+                    channelTitle: it.snippet.channelTitle,
+                    thumbnail: directThumb(vidId),
+                    durationText: dur.text,
+                    durationSeconds: dur.seconds,
+                    viewsText: it.statistics?.viewCount ? `${Number(it.statistics.viewCount).toLocaleString('id-ID')} ditonton` : '',
+                    publishedText: '',
+                  };
+                }).filter((v) => VIDEO_ID_RE.test(v.id));
+                if (list.length > 0) return list;
+              }
+            } catch {}
+          }
+
+          if (!query) {
+            const trending = await fetchPipedJson('/trending?region=ID');
+            if (Array.isArray(trending) && trending.length > 0) {
+              const list = trending.map(normalizePipedItem).filter(Boolean).slice(0, 24);
+              if (list.length > 0) return list;
+            }
           } else {
-            redirectToReturnUrl(false);
+            const piped = await fetchPipedJson(`/search?q=${encodeURIComponent(query)}&filter=videos`);
+            if (piped && Array.isArray(piped.items) && piped.items.length > 0) {
+              const list = piped.items.map(normalizePipedItem).filter(Boolean).slice(0, 24);
+              if (list.length > 0) return list;
+            }
+          }
+
+          return STARTER_CATALOG[fallbackCat] || STARTER_CATALOG.all;
+        }
+
+        async function fetchSponsorSegments(videoId) {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 3500);
+          try {
+            const cats = encodeURIComponent(JSON.stringify(['sponsor', 'selfpromo', 'interaction', 'intro', 'outro']));
+            const res = await fetch(
+              `https://sponsor.ajay.app/api/skipSegments?videoID=${encodeURIComponent(videoId)}&categories=${cats}`,
+              { signal: ctrl.signal }
+            );
+            clearTimeout(t);
+            if (!res.ok) return [];
+            const data = await res.json();
+            return Array.isArray(data) ? data.filter((s) => Array.isArray(s.segment) && s.segment.length === 2) : [];
+          } catch {
+            clearTimeout(t);
+            return [];
+          }
+        }
+
+        async function fetchVideoMetadata(videoId) {
+          const [oeRes, sb] = await Promise.all([
+            fetch(`https://noembed.com/embed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${videoId}`)}`).catch(() => null),
+            fetchSponsorSegments(videoId),
+          ]);
+          state.sponsorSegments = sb;
+          state.skippedUuids = new Set();
+
+          let title = state.currentVideo?.title || 'Video YouTube';
+          let channelTitle = state.currentVideo?.channelTitle || 'YouTube';
+          if (oeRes && oeRes.ok) {
+            try {
+              const oe = await oeRes.json();
+              if (oe.title) title = oe.title;
+              if (oe.author_name) channelTitle = oe.author_name;
+            } catch {}
+          }
+
+          if (state.currentVideo && state.currentVideo.id === videoId) {
+            state.currentVideo.title = title;
+            state.currentVideo.channelTitle = channelTitle;
+            state.watchDetails = { title, channelTitle };
+          }
+
+          const relatedSearch = await fetchVideosForQuery(title.slice(0, 60), 'all');
+          state.relatedVideos = relatedSearch.filter((v) => v.id !== videoId).slice(0, 14);
+
+          updateMediaSession();
+          renderMain();
+          updateMiniPlayerUI();
+        }
+
+        function loadYtApi() {
+          if (window.YT && window.YT.Player) return Promise.resolve();
+          if (ytReadyPromise) return ytReadyPromise;
+          ytReadyPromise = new Promise((resolve) => {
+            const prev = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = () => {
+              if (prev) prev();
+              resolve();
+            };
+            const s = document.createElement('script');
+            s.src = 'https://www.youtube.com/iframe_api';
+            s.async = true;
+            document.head.appendChild(s);
+          });
+          return ytReadyPromise;
+        }
+
+        async function startPlayback(video) {
+          state.currentVideo = Object.assign({}, video);
+          state.currentTime = 0;
+          state.duration = video.durationSeconds || 0;
+          state.isBuffering = true;
+          state.watchDetails = null;
+          state.relatedVideos = [];
+
+          if (!state.queue.some((v) => v.id === video.id)) {
+            state.queue.unshift(video);
+          }
+          state.history = [
+            { video, watchedAt: Date.now() },
+            ...state.history.filter((h) => h.video.id !== video.id),
+          ].slice(0, 60);
+          saveJson(STORAGE_HISTORY, state.history);
+
+          fetchVideoMetadata(video.id);
+
+          await loadYtApi();
+          if (ytPlayer) {
+            ytPlayer.loadVideoById(video.id, 0);
+            if (state.prefs.audioOnly) ytPlayer.setPlaybackQuality('small');
+          } else {
+            const playerVars = {
+              autoplay: 1,
+              controls: 1,
+              modestbranding: 1,
+              rel: 0,
+              iv_load_policy: 3,
+              playsinline: 1,
+              fs: 1,
+            };
+            if (window.location.protocol.startsWith('http')) {
+              playerVars.origin = window.location.origin;
+            }
+
+            ytPlayer = new window.YT.Player('yans-studio-yt-target', {
+              host: 'https://www.youtube-nocookie.com',
+              videoId: video.id,
+              width: '100%',
+              height: '100%',
+              playerVars,
+              events: {
+                onReady: (e) => {
+                  e.target.setVolume(state.prefs.volume);
+                  if (state.prefs.audioOnly) e.target.setPlaybackQuality('small');
+                  e.target.playVideo();
+                },
+                onStateChange: (e) => {
+                  const S = window.YT.PlayerState;
+                  if (e.data === S.PLAYING) {
+                    state.isPlaying = true;
+                    state.isBuffering = false;
+                    state.duration = e.target.getDuration() || state.duration;
+                  } else if (e.data === S.PAUSED) {
+                    state.isPlaying = false;
+                    state.isBuffering = false;
+                  } else if (e.data === S.BUFFERING) {
+                    state.isBuffering = true;
+                  } else if (e.data === S.ENDED) {
+                    state.isPlaying = false;
+                    if (state.sleepOnEnd) {
+                      state.sleepOnEnd = false;
+                    } else if (state.prefs.repeatMode === 'one') {
+                      e.target.seekTo(0, true);
+                      e.target.playVideo();
+                    } else {
+                      playNext();
+                    }
+                  }
+                  updatePlaybackUI();
+                },
+              },
+            });
+          }
+
+          updateMediaSession();
+          syncPlayerHostPosition();
+        }
+
+        function playNext() {
+          if (!state.currentVideo) return;
+          const idx = state.queue.findIndex((v) => v.id === state.currentVideo.id);
+          if (idx >= 0 && idx + 1 < state.queue.length) {
+            startPlayback(state.queue[idx + 1]);
+            if (state.section === 'watch') renderMain();
             return;
           }
+          if (state.prefs.repeatMode === 'all' && state.queue.length > 0) {
+            startPlayback(state.queue[0]);
+            if (state.section === 'watch') renderMain();
+            return;
+          }
+          if (state.relatedVideos.length > 0) {
+            const next = state.relatedVideos[0];
+            state.queue.push(next);
+            startPlayback(next);
+            if (state.section === 'watch') renderMain();
+          }
         }
-        // The cookie could not be set, so initiate the recovery flow.
-        document.querySelector('.logo').classList.add('hidden');
-        document.querySelector('.spinner').classList.add('hidden');
-        document.querySelector('#error-ui').classList.remove('hidden');
-      }
 
-      // Start the cookie verification process.
-      verifyCanSetCookies();
+        function playPrevious() {
+          if (!state.currentVideo) return;
+          if (ytPlayer && ytPlayer.getCurrentTime && ytPlayer.getCurrentTime() > 4) {
+            ytPlayer.seekTo(0, true);
+            return;
+          }
+          const idx = state.queue.findIndex((v) => v.id === state.currentVideo.id);
+          if (idx > 0) {
+            startPlayback(state.queue[idx - 1]);
+            if (state.section === 'watch') renderMain();
+          }
+        }
+
+        function seekRelative(delta) {
+          if (!ytPlayer || !ytPlayer.getCurrentTime) return;
+          const cur = ytPlayer.getCurrentTime() || 0;
+          const dur = ytPlayer.getDuration() || 0;
+          const next = Math.min(dur > 0 ? dur : cur + delta, Math.max(0, cur + delta));
+          ytPlayer.seekTo(next, true);
+          state.currentTime = next;
+          updateProgressOnly();
+        }
+
+        function syncPlayerHostPosition() {
+          const host = document.getElementById('yans-studio-yt-host');
+          if (!host) return;
+          if (stageObserver) {
+            stageObserver.disconnect();
+            stageObserver = null;
+          }
+          if (!state.currentVideo || state.prefs.audioOnly || !stageSlotEl) {
+            Object.assign(host.style, {
+              position: 'fixed',
+              bottom: '0',
+              right: '0',
+              top: 'auto',
+              left: 'auto',
+              width: '1px',
+              height: '1px',
+              opacity: '0',
+              pointerEvents: 'none',
+              zIndex: '-1',
+            });
+            return;
+          }
+
+          const update = () => {
+            if (!stageSlotEl) return;
+            const r = stageSlotEl.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              Object.assign(host.style, {
+                position: 'fixed',
+                top: `${r.top}px`,
+                left: `${r.left}px`,
+                bottom: 'auto',
+                right: 'auto',
+                width: `${r.width}px`,
+                height: `${r.height}px`,
+                opacity: '1',
+                pointerEvents: 'auto',
+                zIndex: state.isMinimized ? '45' : '25',
+                borderRadius: state.isMinimized ? '10px' : '12px',
+              });
+            }
+          };
+
+          update();
+          stageObserver = new ResizeObserver(update);
+          stageObserver.observe(stageSlotEl);
+        }
+
+        window.addEventListener('scroll', syncPlayerHostPosition, { passive: true });
+        window.addEventListener('resize', syncPlayerHostPosition, { passive: true });
+
+        setInterval(() => {
+          if (!ytPlayer || !state.currentVideo) return;
+          try {
+            const vd = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
+            const overlay = document.getElementById('ad-shield-overlay');
+            if (vd && vd.video_id && vd.video_id !== state.currentVideo.id) {
+              state.adShield = true;
+              if (!ytPlayer.isMuted()) ytPlayer.mute();
+              if (overlay) overlay.classList.remove('hidden');
+              return;
+            } else if (state.adShield) {
+              state.adShield = false;
+              if (!state.isMuted) ytPlayer.unMute();
+              if (overlay) overlay.classList.add('hidden');
+            }
+
+            const t = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() : 0;
+            const d = ytPlayer.getDuration ? ytPlayer.getDuration() : 0;
+            state.currentTime = t;
+            if (d > 0) state.duration = d;
+
+            if (state.prefs.sponsorBlockEnabled && state.sponsorSegments.length > 0) {
+              for (const seg of state.sponsorSegments) {
+                const [s, e] = seg.segment;
+                if (!state.skippedUuids.has(seg.UUID) && e - s > 1.2 && t >= s && t < e - 0.5) {
+                  state.skippedUuids.add(seg.UUID);
+                  ytPlayer.seekTo(e, true);
+                  state.currentTime = e;
+                  const n = document.getElementById('watch-skip-notice');
+                  if (n) {
+                    n.textContent = `Segmen ${seg.category} dilewati otomatis`;
+                    n.classList.remove('hidden');
+                    setTimeout(() => n.classList.add('hidden'), 3000);
+                  }
+                  break;
+                }
+              }
+            }
+
+            updateProgressOnly();
+          } catch {}
+        }, 350);
+
+        setInterval(() => {
+          if (state.sleepSec === null) return;
+          if (state.sleepSec <= 0) {
+            if (ytPlayer) ytPlayer.pauseVideo();
+            state.sleepSec = null;
+            updatePlaybackUI();
+            return;
+          }
+          state.sleepSec -= 1;
+          const lbl = document.getElementById('audio-sleep-label');
+          if (lbl) lbl.textContent = formatSec(state.sleepSec);
+        }, 1000);
+
+        function updateMediaSession() {
+          if (!('mediaSession' in navigator) || !state.currentVideo) return;
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: state.currentVideo.title,
+              artist: state.currentVideo.channelTitle,
+              album: state.prefs.audioOnly ? 'Yans Studio Audio Mode' : 'Yans Studio powered by YouTube',
+              artwork: [
+                { src: directThumb(state.currentVideo.id), sizes: '480x360', type: 'image/jpeg' },
+              ],
+            });
+            navigator.mediaSession.setActionHandler('play', () => ytPlayer && ytPlayer.playVideo());
+            navigator.mediaSession.setActionHandler('pause', () => ytPlayer && ytPlayer.pauseVideo());
+            navigator.mediaSession.setActionHandler('previoustrack', playPrevious);
+            navigator.mediaSession.setActionHandler('nexttrack', playNext);
+            navigator.mediaSession.setActionHandler('seekbackward', () => seekRelative(-10));
+            navigator.mediaSession.setActionHandler('seekforward', () => seekRelative(10));
+          } catch {}
+        }
+
+        function updateProgressOnly() {
+          const pct = state.duration > 0 ? Math.min(100, (state.currentTime / state.duration) * 100) : 0;
+          const miniProg = document.getElementById('mini-progress');
+          if (miniProg) miniProg.style.width = `${pct}%`;
+          const audioProg = document.getElementById('audio-scrubber-fill');
+          if (audioProg) audioProg.style.width = `${pct}%`;
+          const curLbl = document.getElementById('audio-cur-time');
+          if (curLbl) curLbl.textContent = formatSec(state.currentTime);
+          const durLbl = document.getElementById('audio-dur-time');
+          if (durLbl) durLbl.textContent = formatSec(state.duration);
+        }
+
+        function updatePlaybackUI() {
+          if ('mediaSession' in navigator) {
+            try {
+              navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+            } catch {}
+          }
+          updateMiniPlayerUI();
+          const playBtnIcon = document.getElementById('audio-play-icon');
+          if (playBtnIcon) {
+            playBtnIcon.innerHTML = state.isPlaying
+              ? '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+              : '<svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+          }
+          document.querySelectorAll('.eq-viz-bar').forEach((bar) => {
+            if (state.isPlaying) {
+              bar.classList.add('eq-bar');
+              bar.classList.remove('eq-bar-paused', 'opacity-50');
+            } else {
+              bar.classList.remove('eq-bar');
+              bar.classList.add('eq-bar-paused', 'opacity-50');
+            }
+          });
+        }
+
+        async function loadYouTubeAccountData(token) {
+          const headers = { Authorization: `Bearer ${token}` };
+          const [chRes, subRes, likeRes, plRes] = await Promise.all([
+            fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers }),
+            fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=25', { headers }),
+            fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&myRating=like&maxResults=24', { headers }),
+            fetch('https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=24', { headers }),
+          ]);
+
+          if (chRes.ok) {
+            const ch = await chRes.json();
+            const item = ch.items && ch.items[0];
+            if (item) {
+              state.userProfile = {
+                title: item.snippet.title,
+                thumb: item.snippet.thumbnails?.default?.url || '',
+              };
+            }
+          }
+          if (subRes.ok) {
+            const subs = await subRes.json();
+            state.subscriptions = (subs.items || []).map((it) => ({
+              title: it.snippet.title,
+              thumb: safeUrl(it.snippet.thumbnails?.medium?.url),
+              channelId: it.snippet.resourceId?.channelId || '',
+            }));
+          }
+          if (likeRes.ok) {
+            const likes = await likeRes.json();
+            state.likedVideos = (likes.items || []).map((it) => {
+              const dur = parseIsoDuration(it.contentDetails?.duration);
+              return {
+                id: it.id,
+                title: it.snippet.title,
+                channelTitle: it.snippet.channelTitle,
+                thumbnail: directThumb(it.id),
+                durationText: dur.text,
+                durationSeconds: dur.seconds,
+                viewsText: '',
+                publishedText: '',
+              };
+            });
+          }
+          if (plRes.ok) {
+            const pls = await plRes.json();
+            state.playlists = (pls.items || []).map((it) => ({
+              id: it.id,
+              title: it.snippet.title,
+              thumb: safeUrl(it.snippet.thumbnails?.medium?.url),
+              count: it.contentDetails?.itemCount || 0,
+            }));
+          }
+          renderHeaderAccount();
+          renderMain();
+        }
+
+        async function openPlaylist(pl) {
+          if (!state.accessToken) return;
+          state.selectedPlaylist = pl;
+          state.section = 'playlistDetail';
+          state.loading = true;
+          state.playlistVideos = [];
+          renderMain();
+
+          try {
+            const res = await fetch(
+              `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(pl.id)}&maxResults=30`,
+              { headers: { Authorization: `Bearer ${state.accessToken}` } }
+            );
+            if (res.ok) {
+              const data = await res.json();
+              state.playlistVideos = (data.items || []).map((it) => {
+                const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId;
+                return {
+                  id: vid,
+                  title: it.snippet?.title || 'Video',
+                  channelTitle: it.snippet?.videoOwnerChannelTitle || it.snippet?.channelTitle || 'YouTube',
+                  thumbnail: directThumb(vid),
+                  durationText: '',
+                  durationSeconds: 0,
+                  viewsText: '',
+                  publishedText: '',
+                };
+              }).filter((v) => VIDEO_ID_RE.test(v.id));
+            }
+          } catch {}
+          state.loading = false;
+          renderMain();
+        }
+
+        async function openSubscriptionChannel(sub) {
+          if (!state.accessToken || !sub.channelId.startsWith('UC')) return;
+          const uploadsId = `UU${sub.channelId.slice(2)}`;
+          state.selectedChannelTitle = sub.title;
+          state.section = 'channelDetail';
+          state.loading = true;
+          state.channelVideos = [];
+          renderMain();
+
+          try {
+            const res = await fetch(
+              `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=24`,
+              { headers: { Authorization: `Bearer ${state.accessToken}` } }
+            );
+            if (res.ok) {
+              const data = await res.json();
+              state.channelVideos = (data.items || []).map((it) => {
+                const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId;
+                return {
+                  id: vid,
+                  title: it.snippet?.title || 'Video',
+                  channelTitle: sub.title,
+                  thumbnail: directThumb(vid),
+                  durationText: '',
+                  durationSeconds: 0,
+                  viewsText: '',
+                  publishedText: '',
+                };
+              }).filter((v) => VIDEO_ID_RE.test(v.id));
+            }
+          } catch {}
+          state.loading = false;
+          renderMain();
+        }
+
+        function triggerGoogleLogin() {
+          if (!state.config.clientId) {
+            openSettingsModal();
+            return;
+          }
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+            alert('Layanan Google Sign-In sedang dimuat. Coba beberapa detik lagi.');
+            return;
+          }
+          tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: state.config.clientId,
+            scope: 'https://www.googleapis.com/auth/youtube.readonly',
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                state.accessToken = resp.access_token;
+                loadYouTubeAccountData(resp.access_token);
+              }
+            },
+          });
+          tokenClient.requestAccessToken({ prompt: 'consent' });
+        }
+
+        function renderHeaderAccount() {
+          const btn = document.getElementById('btn-account-header');
+          if (!btn) return;
+          if (state.accessToken && state.userProfile) {
+            btn.textContent = `${state.userProfile.title} (Keluar)`;
+            btn.className = 'px-3 py-1.5 rounded-xl bg-[#13161C] border border-white/[0.1] text-xs font-semibold text-white hover:bg-[#1A1E26] whitespace-nowrap shrink-0';
+          } else {
+            btn.textContent = 'Login YouTube';
+            btn.className = 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0';
+          }
+        }
+
+        function renderSidebars() {
+          const items = [
+            { id: 'home', label: 'Beranda' },
+            { id: 'subscriptions', label: 'Langganan' },
+            { id: 'liked', label: 'Video Disukai' },
+            { id: 'playlists', label: 'Playlist Saya' },
+            { id: 'history', label: 'Riwayat' },
+            { id: 'queue', label: `Antrean (${state.queue.length})` },
+          ];
+
+          ['sidebar-nav', 'mobile-sidebar-nav'].forEach((navId) => {
+            const nav = document.getElementById(navId);
+            if (!nav) return;
+            nav.innerHTML = '';
+            items.forEach((item) => {
+              const active = state.section === item.id;
+              const b = el(
+                'button',
+                `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap text-left ${
+                  active ? 'bg-[#1A1E26] text-white' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                }`,
+                item.label
+              );
+              b.type = 'button';
+              b.onclick = () => navigate(item.id);
+              nav.appendChild(b);
+            });
+          });
+
+          ['sidebar-audio-state', 'mobile-audio-state'].forEach((id) => {
+            const s = document.getElementById(id);
+            if (s) s.textContent = state.prefs.audioOnly ? 'ON' : 'OFF';
+          });
+          const audioBtn = document.getElementById('btn-sidebar-audio');
+          if (audioBtn) {
+            audioBtn.className = `w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium border transition-colors ${
+              state.prefs.audioOnly
+                ? 'bg-rose-500/15 border-rose-500/30 text-rose-200'
+                : 'bg-[#13161C] border-white/[0.08] text-slate-300 hover:text-white'
+            }`;
+          }
+        }
+
+        function createVideoCard(vid, listContext, compact) {
+          const card = el('article', compact ? 'group flex gap-3 p-2 rounded-xl hover:bg-white/[0.05] cursor-pointer' : 'group flex flex-col cursor-pointer');
+          const thumbWrap = el(
+            'div',
+            compact
+              ? 'relative w-40 aspect-video rounded-lg overflow-hidden bg-[#1A1E26] shrink-0'
+              : 'relative aspect-video w-full rounded-xl overflow-hidden bg-[#13161C] border border-white/[0.06]'
+          );
+          const img = document.createElement('img');
+          img.src = directThumb(vid.id);
+          img.alt = vid.title;
+          img.referrerPolicy = 'no-referrer';
+          img.loading = 'lazy';
+          img.className = 'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-200';
+          thumbWrap.appendChild(img);
+
+          if (vid.durationText) {
+            thumbWrap.appendChild(
+              el('span', 'absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/85 text-[11px] font-mono-num font-medium text-white', vid.durationText)
+            );
+          }
+
+          if (!compact) {
+            const qBtn = el('button', 'absolute top-2 right-2 opacity-0 group-hover:opacity-100 px-2.5 py-1 rounded-lg bg-black/80 hover:bg-black text-xs font-medium text-white transition-opacity', '+ Antrean');
+            qBtn.type = 'button';
+            qBtn.onclick = (e) => {
+              e.stopPropagation();
+              if (!state.queue.some((x) => x.id === vid.id)) state.queue.push(vid);
+              renderSidebars();
+              qBtn.textContent = 'Ditambahkan';
+              setTimeout(() => { qBtn.textContent = '+ Antrean'; }, 1200);
+            };
+            thumbWrap.appendChild(qBtn);
+          }
+
+          card.appendChild(thumbWrap);
+
+          const meta = el('div', compact ? 'min-w-0 flex-1 py-0.5' : 'pt-3 min-w-0');
+          meta.appendChild(el('h3', 'text-sm font-semibold text-slate-100 leading-snug line-clamp-2 group-hover:text-white', vid.title));
+          meta.appendChild(el('p', 'text-xs text-slate-400 mt-1 truncate', vid.channelTitle));
+          if (vid.viewsText || vid.publishedText) {
+            const statsText = [vid.viewsText, vid.publishedText].filter(Boolean).join(' · ');
+            meta.appendChild(el('p', 'text-xs text-slate-500 mt-0.5 font-mono-num truncate', statsText));
+          }
+          card.appendChild(meta);
+
+          card.onclick = () => {
+            if (listContext) state.queue = listContext.slice();
+            state.isMinimized = false;
+            state.section = 'watch';
+            startPlayback(vid);
+            renderSidebars();
+            renderMain();
+          };
+          return card;
+        }
+
+        function updateMiniPlayerUI() {
+          const mini = document.getElementById('mini-player');
+          const slot = document.getElementById('mini-video-slot');
+          const thumb = document.getElementById('mini-thumb');
+          const title = document.getElementById('mini-title');
+          const channel = document.getElementById('mini-channel');
+          const playIcon = document.getElementById('mini-play-icon');
+          const audioBtn = document.getElementById('mini-btn-audio');
+
+          if (!mini || !state.currentVideo || !state.isMinimized) {
+            if (mini) mini.classList.add('hidden');
+            return;
+          }
+
+          mini.classList.remove('hidden');
+          if (title) title.textContent = state.currentVideo.title;
+          if (channel) channel.textContent = state.currentVideo.channelTitle;
+
+          if (state.prefs.audioOnly) {
+            slot.classList.add('hidden');
+            thumb.classList.remove('hidden');
+            thumb.src = directThumb(state.currentVideo.id);
+            stageSlotEl = null;
+          } else {
+            thumb.classList.add('hidden');
+            slot.classList.remove('hidden');
+            stageSlotEl = slot;
+          }
+
+          if (playIcon) {
+            playIcon.innerHTML = state.isPlaying
+              ? '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+              : '<svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+          }
+          if (audioBtn) {
+            audioBtn.className = `p-2 rounded-lg transition-colors ${
+              state.prefs.audioOnly ? 'text-rose-400 bg-rose-500/15' : 'text-slate-300 hover:text-white hover:bg-white/[0.08]'
+            }`;
+          }
+          syncPlayerHostPosition();
+        }
+
+        function renderAudioDeck(container) {
+          const deck = el('div', 'relative w-full aspect-video min-h-[340px] rounded-xl overflow-hidden bg-[#101319] border border-white/[0.08] flex flex-col justify-between p-6 md:p-8');
+          const bg = el('div', 'absolute inset-0 bg-cover bg-center opacity-20 blur-2xl scale-110 pointer-events-none');
+          bg.style.backgroundImage = `url(${directThumb(state.currentVideo.id)})`;
+          deck.appendChild(bg);
+          deck.appendChild(el('div', 'absolute inset-0 bg-gradient-to-b from-[#0B0D11]/70 via-[#0B0D11]/80 to-[#0B0D11]/95 pointer-events-none'));
+
+          const topBar = el('div', 'relative z-10 flex items-center justify-between gap-4');
+          topBar.appendChild(el('span', 'text-xs font-medium text-rose-400', 'Mode Audio Saja Aktif'));
+          const topBtns = el('div', 'flex items-center gap-2');
+
+          const wakeBtn = el(
+            'button',
+            `px-3 py-1.5 rounded-lg text-xs font-medium border ${state.wakeLockActive ? 'bg-rose-500/20 border-rose-500/40 text-rose-200' : 'bg-white/[0.05] border-white/[0.08] text-slate-300 hover:text-white'}`,
+            state.wakeLockActive ? 'Layar Tetap Aktif' : 'Jaga Tetap Aktif'
+          );
+          wakeBtn.type = 'button';
+          wakeBtn.onclick = async () => {
+            if (state.wakeLock) {
+              try { await state.wakeLock.release(); } catch {}
+              state.wakeLock = null;
+              state.wakeLockActive = false;
+            } else if ('wakeLock' in navigator) {
+              try {
+                state.wakeLock = await navigator.wakeLock.request('screen');
+                state.wakeLockActive = true;
+                state.wakeLock.addEventListener('release', () => {
+                  state.wakeLock = null;
+                  state.wakeLockActive = false;
+                });
+              } catch {}
+            }
+            renderMain();
+          };
+
+          const showVidBtn = el('button', 'px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-xs font-medium text-white', 'Tampilkan Video');
+          showVidBtn.type = 'button';
+          showVidBtn.onclick = () => toggleAudioOnly(false);
+          topBtns.append(wakeBtn, showVidBtn);
+          topBar.appendChild(topBtns);
+          deck.appendChild(topBar);
+
+          const mid = el('div', 'relative z-10 flex flex-col md:flex-row items-center gap-6 my-auto py-4');
+          const cover = document.createElement('img');
+          cover.src = directThumb(state.currentVideo.id);
+          cover.alt = state.currentVideo.title;
+          cover.referrerPolicy = 'no-referrer';
+          cover.className = 'w-32 h-32 md:w-36 md:h-36 rounded-xl object-cover border border-white/[0.12] shadow-2xl shrink-0';
+          mid.appendChild(cover);
+
+          const info = el('div', 'min-w-0 flex-1 text-center md:text-left');
+          info.appendChild(el('h2', 'font-display text-xl font-semibold text-white line-clamp-2', state.currentVideo.title));
+          info.appendChild(el('p', 'text-sm text-slate-300 mt-1 truncate', state.currentVideo.channelTitle));
+
+          const eq = el('div', 'flex items-end justify-center md:justify-start gap-1 h-8 mt-4');
+          [0.4, 0.75, 0.55, 0.95, 0.65, 0.85, 0.45, 0.9, 0.6, 0.78, 0.5, 0.88].forEach((r, idx) => {
+            const b = el('span', `eq-viz-bar w-1.5 rounded-full bg-rose-500 ${state.isPlaying ? 'eq-bar' : 'eq-bar-paused opacity-50'}`);
+            b.style.height = `${Math.round(r * 100)}%`;
+            b.style.animationDelay = `${(idx * 90) % 700}ms`;
+            eq.appendChild(b);
+          });
+          info.appendChild(eq);
+          mid.appendChild(info);
+          deck.appendChild(mid);
+
+          const bottom = el('div', 'relative z-10 space-y-4');
+          const scrubTrack = el('div', 'relative h-2 w-full rounded-full bg-white/15 cursor-pointer');
+          const scrubFill = el('div', 'absolute top-0 bottom-0 left-0 bg-rose-500 rounded-full');
+          scrubFill.id = 'audio-scrubber-fill';
+          scrubFill.style.width = state.duration > 0 ? `${Math.min(100, (state.currentTime / state.duration) * 100)}%` : '0%';
+          scrubTrack.appendChild(scrubFill);
+          scrubTrack.onclick = (e) => {
+            if (state.duration <= 0 || !ytPlayer) return;
+            const r = scrubTrack.getBoundingClientRect();
+            const target = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * state.duration;
+            ytPlayer.seekTo(target, true);
+          };
+          bottom.appendChild(scrubTrack);
+
+          const times = el('div', 'flex items-center justify-between text-xs font-mono-num text-slate-400');
+          const cur = el('span', '', formatSec(state.currentTime));
+          cur.id = 'audio-cur-time';
+          const dur = el('span', '', formatSec(state.duration));
+          dur.id = 'audio-dur-time';
+          times.append(cur, dur);
+          bottom.appendChild(times);
+
+          const controls = el('div', 'flex flex-wrap items-center justify-between gap-3');
+          const volWrap = el('div', 'flex items-center gap-2');
+          const muteBtn = el('button', 'px-2 py-1 rounded text-xs text-slate-300 hover:text-white hover:bg-white/[0.08]', state.isMuted ? 'Bisukan' : 'Suara');
+          muteBtn.type = 'button';
+          muteBtn.onclick = () => {
+            if (!ytPlayer) return;
+            if (state.isMuted) { ytPlayer.unMute(); state.isMuted = false; }
+            else { ytPlayer.mute(); state.isMuted = true; }
+            muteBtn.textContent = state.isMuted ? 'Bisukan' : 'Suara';
+          };
+          const volSlider = document.createElement('input');
+          volSlider.type = 'range';
+          volSlider.min = '0';
+          volSlider.max = '100';
+          volSlider.value = String(state.prefs.volume);
+          volSlider.className = 'w-20 accent-rose-500 cursor-pointer';
+          volSlider.oninput = (e) => {
+            state.prefs.volume = Number(e.target.value);
+            saveJson(STORAGE_PREFS, state.prefs);
+            if (ytPlayer) ytPlayer.setVolume(state.prefs.volume);
+          };
+          volWrap.append(muteBtn, volSlider);
+          controls.appendChild(volWrap);
+
+          const transport = el('div', 'flex items-center gap-2');
+          const prevB = el('button', 'px-2 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/[0.08]', 'Prev');
+          prevB.onclick = playPrevious;
+          const back10 = el('button', 'px-2 py-1.5 rounded-lg text-xs font-mono-num text-slate-300 hover:text-white hover:bg-white/[0.08]', '-10s');
+          back10.onclick = () => seekRelative(-10);
+          const playB = el('button', 'w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center');
+          playB.id = 'audio-play-icon';
+          playB.onclick = () => {
+            if (!ytPlayer) return;
+            state.isPlaying ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+          };
+          const fwd10 = el('button', 'px-2 py-1.5 rounded-lg text-xs font-mono-num text-slate-300 hover:text-white hover:bg-white/[0.08]', '+10s');
+          fwd10.onclick = () => seekRelative(10);
+          const nextB = el('button', 'px-2 py-1.5 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-white/[0.08]', 'Next');
+          nextB.onclick = playNext;
+          transport.append(prevB, back10, playB, fwd10, nextB);
+          controls.appendChild(transport);
+
+          const extra = el('div', 'flex items-center gap-2');
+          const repBtn = el(
+            'button',
+            `px-2.5 py-1.5 rounded-lg text-xs font-medium ${state.prefs.repeatMode !== 'off' ? 'bg-rose-500/20 text-rose-300' : 'bg-white/[0.06] text-slate-300'}`,
+            state.prefs.repeatMode === 'one' ? 'Ulang: 1' : state.prefs.repeatMode === 'all' ? 'Ulang: Semua' : 'Ulang: Mati'
+          );
+          repBtn.type = 'button';
+          repBtn.onclick = () => {
+            state.prefs.repeatMode = state.prefs.repeatMode === 'off' ? 'all' : state.prefs.repeatMode === 'all' ? 'one' : 'off';
+            saveJson(STORAGE_PREFS, state.prefs);
+            renderMain();
+          };
+
+          const speedSel = document.createElement('select');
+          speedSel.className = 'bg-white/[0.06] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs font-mono-num text-slate-200';
+          [0.5, 0.75, 1, 1.25, 1.5, 2].forEach((r) => {
+            const opt = el('option', 'bg-[#13161C]', `${r}x`);
+            opt.value = String(r);
+            if (state.prefs.playbackRate === r) opt.selected = true;
+            speedSel.appendChild(opt);
+          });
+          speedSel.onchange = (e) => {
+            state.prefs.playbackRate = Number(e.target.value);
+            saveJson(STORAGE_PREFS, state.prefs);
+            if (ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(state.prefs.playbackRate);
+          };
+
+          const sleepSel = document.createElement('select');
+          sleepSel.className = 'bg-white/[0.06] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs text-slate-200';
+          [
+            { label: 'Timer: Mati', val: '' },
+            { label: '15 Menit', val: '15' },
+            { label: '30 Menit', val: '30' },
+            { label: '60 Menit', val: '60' },
+            { label: 'Akhir Video', val: 'end' },
+          ].forEach((o) => {
+            const opt = el('option', 'bg-[#13161C]', o.label);
+            opt.value = o.val;
+            sleepSel.appendChild(opt);
+          });
+          sleepSel.onchange = (e) => {
+            const v = e.target.value;
+            if (!v) { state.sleepSec = null; state.sleepOnEnd = false; }
+            else if (v === 'end') { state.sleepSec = null; state.sleepOnEnd = true; }
+            else { state.sleepOnEnd = false; state.sleepSec = Number(v) * 60; }
+          };
+          const sleepLbl = el('span', 'text-xs font-mono-num text-rose-300', state.sleepSec !== null ? formatSec(state.sleepSec) : '');
+          sleepLbl.id = 'audio-sleep-label';
+          extra.append(repBtn, speedSel, sleepSel, sleepLbl);
+          controls.appendChild(extra);
+
+          bottom.appendChild(controls);
+          deck.appendChild(bottom);
+          container.appendChild(deck);
+          updatePlaybackUI();
+        }
+
+        function renderMain() {
+          const main = document.getElementById('main-content');
+          const deskSide = document.getElementById('desktop-sidebar');
+          if (!main) return;
+          main.innerHTML = '';
+
+          if (state.section === 'watch' && state.currentVideo && !state.isMinimized) {
+            if (deskSide) deskSide.classList.add('md:hidden');
+            const wrap = el('div', 'max-w-[1440px] mx-auto px-4 md:px-6 py-5');
+            const grid = el('div', 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start');
+            const left = el('div', 'lg:col-span-8 space-y-4');
+
+            const toolbar = el('div', 'flex flex-wrap items-center justify-between gap-3 bg-[#13161C] border border-white/[0.08] rounded-xl px-4 py-2.5');
+            const modeSeg = el('div', 'flex items-center gap-1 p-1 rounded-lg bg-[#0B0D11]');
+            const bVid = el('button', `px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap ${!state.prefs.audioOnly ? 'bg-[#1E232D] text-white' : 'text-slate-400 hover:text-white'}`, 'Video');
+            bVid.onclick = () => toggleAudioOnly(false);
+            const bAud = el('button', `px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap ${state.prefs.audioOnly ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'}`, 'Hanya Audio');
+            bAud.onclick = () => toggleAudioOnly(true);
+            modeSeg.append(bVid, bAud);
+
+            const actions = el('div', 'flex items-center gap-2');
+            const sbBtn = el('button', `px-3 py-1.5 rounded-lg text-xs font-medium border whitespace-nowrap ${state.prefs.sponsorBlockEnabled ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-white/[0.04] border-white/[0.08] text-slate-400'}`, state.prefs.sponsorBlockEnabled ? 'Bebas Iklan & Sponsor' : 'Sponsor Skip Mati');
+            sbBtn.onclick = () => {
+              state.prefs.sponsorBlockEnabled = !state.prefs.sponsorBlockEnabled;
+              saveJson(STORAGE_PREFS, state.prefs);
+              renderMain();
+            };
+            const minBtn = el('button', 'px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-white whitespace-nowrap', 'Minimize');
+            minBtn.onclick = () => {
+              state.isMinimized = true;
+              state.section = state.lastSection === 'watch' ? 'home' : state.lastSection;
+              renderSidebars();
+              renderMain();
+              updateMiniPlayerUI();
+            };
+            actions.append(sbBtn, minBtn);
+            toolbar.append(modeSeg, actions);
+            left.appendChild(toolbar);
+
+            const skipNote = el('div', 'hidden rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200');
+            skipNote.id = 'watch-skip-notice';
+            left.appendChild(skipNote);
+
+            if (state.prefs.audioOnly) {
+              stageSlotEl = null;
+              renderAudioDeck(left);
+            } else {
+              const vidSlot = el('div', 'w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/[0.08]');
+              vidSlot.id = 'watch-video-slot';
+              left.appendChild(vidSlot);
+              stageSlotEl = vidSlot;
+            }
+
+            left.appendChild(el('h1', 'font-display text-xl md:text-2xl font-semibold text-white leading-snug pt-1', state.watchDetails?.title || state.currentVideo.title));
+            left.appendChild(el('p', 'text-sm font-medium text-slate-300', state.watchDetails?.channelTitle || state.currentVideo.channelTitle));
+
+            const right = el('aside', 'lg:col-span-4 space-y-3');
+            const tabs = el('div', 'flex items-center gap-2 bg-[#13161C] border border-white/[0.08] rounded-xl p-1.5');
+            const tRel = el('button', `flex-1 py-2 px-3 rounded-lg text-xs font-semibold ${state.rightTab === 'related' ? 'bg-[#1E232D] text-white' : 'text-slate-400'}`, `Video Terkait (${state.relatedVideos.length})`);
+            tRel.onclick = () => { state.rightTab = 'related'; renderMain(); };
+            const tQue = el('button', `flex-1 py-2 px-3 rounded-lg text-xs font-semibold ${state.rightTab === 'queue' ? 'bg-[#1E232D] text-white' : 'text-slate-400'}`, `Antrean (${state.queue.length})`);
+            tQue.onclick = () => { state.rightTab = 'queue'; renderMain(); };
+            tabs.append(tRel, tQue);
+            right.appendChild(tabs);
+
+            const list = state.rightTab === 'related' ? state.relatedVideos : state.queue;
+            const listBox = el('div', 'space-y-2');
+            list.forEach((v) => listBox.appendChild(createVideoCard(v, list, true)));
+            right.appendChild(listBox);
+
+            grid.append(left, right);
+            wrap.appendChild(grid);
+            main.appendChild(wrap);
+            syncPlayerHostPosition();
+            return;
+          }
+
+          if (deskSide) deskSide.classList.remove('md:hidden');
+          stageSlotEl = state.isMinimized && !state.prefs.audioOnly ? document.getElementById('mini-video-slot') : null;
+          syncPlayerHostPosition();
+
+          const wrap = el('div', 'max-w-[1440px] mx-auto px-4 md:px-6 py-6 space-y-6');
+
+          if (state.section === 'home') {
+            const catBar = el('div', 'flex items-center gap-2 overflow-x-auto pb-1');
+            CATEGORIES.forEach((c) => {
+              const active = state.category === c.id;
+              const b = el('button', `px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${active ? 'bg-white text-[#0B0D11]' : 'bg-[#13161C] text-slate-300 border border-white/[0.06] hover:bg-[#1A1E26]'}`, c.label);
+              b.onclick = () => loadCategoryFeed(c.id);
+              catBar.appendChild(b);
+            });
+            wrap.appendChild(catBar);
+
+            if (state.loading) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400 py-8', 'Memuat video YouTube...'));
+            } else {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+              state.videos.forEach((v) => grid.appendChild(createVideoCard(v, state.videos, false)));
+              wrap.appendChild(grid);
+            }
+          } else if (state.section === 'search') {
+            wrap.appendChild(el('h1', 'font-display text-xl font-semibold text-white', `Hasil pencarian: ${state.searchQuery}`));
+            if (state.loading) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400 py-8', 'Mencari video...'));
+            } else if (state.searchResults.length === 0) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400 py-8', 'Tidak ada hasil. Anda juga dapat menempel langsung URL YouTube di kotak pencarian.'));
+            } else {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+              state.searchResults.forEach((v) => grid.appendChild(createVideoCard(v, state.searchResults, false)));
+              wrap.appendChild(grid);
+            }
+          } else if (state.section === 'subscriptions' || state.section === 'liked' || state.section === 'playlists') {
+            const titleMap = { subscriptions: 'Langganan Saya', liked: 'Video Disukai', playlists: 'Playlist Saya' };
+            wrap.appendChild(el('h1', 'font-display text-2xl font-semibold text-white', titleMap[state.section]));
+            if (!state.accessToken) {
+              const box = el('div', 'rounded-2xl border border-white/[0.08] bg-[#13161C] p-8 max-w-xl space-y-4');
+              box.appendChild(el('p', 'text-sm text-slate-300 leading-relaxed', 'Menu ini opsional untuk pengguna yang masuk akun YouTube. Anda tetap dapat menggunakan Beranda, Pencarian, Mode Audio, dan Mini-Player tanpa login.'));
+              const loginBtn = el('button', 'px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white', 'Login Akun YouTube');
+              loginBtn.onclick = triggerGoogleLogin;
+              box.appendChild(loginBtn);
+              wrap.appendChild(box);
+            } else if (state.section === 'liked') {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+              state.likedVideos.forEach((v) => grid.appendChild(createVideoCard(v, state.likedVideos, false)));
+              wrap.appendChild(grid);
+            } else if (state.section === 'subscriptions') {
+              const strip = el('div', 'flex flex-wrap gap-4');
+              state.subscriptions.forEach((s) => {
+                const item = el('button', 'flex items-center gap-3 p-3 rounded-xl bg-[#13161C] border border-white/[0.08] hover:border-white/[0.2] w-64 text-left');
+                item.type = 'button';
+                const img = document.createElement('img');
+                img.src = s.thumb;
+                img.alt = s.title;
+                img.referrerPolicy = 'no-referrer';
+                img.className = 'w-10 h-10 rounded-full object-cover';
+                item.append(img, el('span', 'text-xs font-semibold text-white truncate', s.title));
+                item.onclick = () => openSubscriptionChannel(s);
+                strip.appendChild(item);
+              });
+              wrap.appendChild(strip);
+            } else {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5');
+              state.playlists.forEach((pl) => {
+                const card = el('button', 'text-left rounded-xl bg-[#13161C] border border-white/[0.08] hover:border-white/[0.2] overflow-hidden p-4 space-y-2');
+                card.type = 'button';
+                card.appendChild(el('h3', 'text-sm font-semibold text-white', pl.title));
+                card.appendChild(el('p', 'text-xs text-slate-400 font-mono-num', `${pl.count} video`));
+                card.onclick = () => openPlaylist(pl);
+                grid.appendChild(card);
+              });
+              wrap.appendChild(grid);
+            }
+          } else if (state.section === 'playlistDetail') {
+            const top = el('div', 'flex flex-wrap items-center justify-between gap-4');
+            const backBtn = el('button', 'px-3 py-1.5 rounded-lg bg-[#13161C] border border-white/[0.08] text-xs text-slate-200', 'Kembali ke Playlist');
+            backBtn.onclick = () => navigate('playlists');
+            top.append(backBtn, el('h1', 'font-display text-xl font-semibold text-white', state.selectedPlaylist?.title || 'Playlist'));
+            wrap.appendChild(top);
+            if (state.loading) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400', 'Memuat isi playlist...'));
+            } else {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+              state.playlistVideos.forEach((v) => grid.appendChild(createVideoCard(v, state.playlistVideos, false)));
+              wrap.appendChild(grid);
+            }
+          } else if (state.section === 'channelDetail') {
+            const top = el('div', 'flex items-center gap-4');
+            const backBtn = el('button', 'px-3 py-1.5 rounded-lg bg-[#13161C] border border-white/[0.08] text-xs text-slate-200', 'Kembali');
+            backBtn.onclick = () => navigate('subscriptions');
+            top.append(backBtn, el('h1', 'font-display text-xl font-semibold text-white', state.selectedChannelTitle));
+            wrap.appendChild(top);
+            if (state.loading) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400', 'Memuat video channel...'));
+            } else {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+              state.channelVideos.forEach((v) => grid.appendChild(createVideoCard(v, state.channelVideos, false)));
+              wrap.appendChild(grid);
+            }
+          } else if (state.section === 'history') {
+            const top = el('div', 'flex items-center justify-between gap-4');
+            top.appendChild(el('h1', 'font-display text-2xl font-semibold text-white', 'Riwayat Tontonan'));
+            if (state.history.length > 0) {
+              const clr = el('button', 'px-3 py-1.5 rounded-lg bg-[#13161C] border border-white/[0.08] text-xs text-slate-300 hover:text-rose-400', 'Hapus Riwayat');
+              clr.onclick = () => {
+                state.history = [];
+                saveJson(STORAGE_HISTORY, []);
+                renderMain();
+              };
+              top.appendChild(clr);
+            }
+            wrap.appendChild(top);
+            if (state.history.length === 0) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400', 'Belum ada riwayat tontonan.'));
+            } else {
+              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+              const vids = state.history.map((h) => h.video);
+              vids.forEach((v) => grid.appendChild(createVideoCard(v, vids, false)));
+              wrap.appendChild(grid);
+            }
+          } else if (state.section === 'queue') {
+            const top = el('div', 'flex flex-wrap items-center justify-between gap-4');
+            top.appendChild(el('h1', 'font-display text-2xl font-semibold text-white', `Antrean Putar (${state.queue.length})`));
+            if (state.queue.length > 0) {
+              const btns = el('div', 'flex items-center gap-2');
+              const playAud = el('button', 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white', 'Putar Semua (Audio)');
+              playAud.onclick = () => {
+                state.prefs.audioOnly = true;
+                saveJson(STORAGE_PREFS, state.prefs);
+                state.isMinimized = false;
+                state.section = 'watch';
+                startPlayback(state.queue[0]);
+                renderSidebars();
+                renderMain();
+              };
+              const clr = el('button', 'px-3 py-2 rounded-lg bg-[#13161C] border border-white/[0.08] text-xs text-slate-300 hover:text-rose-400', 'Bersihkan');
+              clr.onclick = () => {
+                state.queue = state.currentVideo ? [state.currentVideo] : [];
+                renderSidebars();
+                renderMain();
+              };
+              btns.append(playAud, clr);
+              top.appendChild(btns);
+            }
+            wrap.appendChild(top);
+            if (state.queue.length === 0) {
+              wrap.appendChild(el('p', 'text-sm text-slate-400', 'Antrean putar masih kosong.'));
+            } else {
+              const box = el('div', 'max-w-3xl space-y-2');
+              state.queue.forEach((v) => {
+                const row = el('div', 'flex items-center gap-2 bg-[#13161C] border border-white/[0.06] rounded-xl pr-3');
+                const inner = el('div', 'flex-1 min-w-0');
+                inner.appendChild(createVideoCard(v, state.queue, true));
+                const rem = el('button', 'px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-rose-400', 'Hapus');
+                rem.onclick = () => {
+                  state.queue = state.queue.filter((x) => x.id !== v.id);
+                  renderSidebars();
+                  renderMain();
+                };
+                row.append(inner, rem);
+                box.appendChild(row);
+              });
+              wrap.appendChild(box);
+            }
+          }
+
+          main.appendChild(wrap);
+        }
+
+        function navigate(section) {
+          if (section !== 'watch') {
+            state.lastSection = section;
+            if (state.currentVideo) state.isMinimized = true;
+          }
+          state.section = section;
+          document.getElementById('mobile-drawer').classList.add('hidden');
+          renderSidebars();
+          renderMain();
+          updateMiniPlayerUI();
+        }
+
+        function toggleAudioOnly(enabled) {
+          state.prefs.audioOnly = enabled;
+          saveJson(STORAGE_PREFS, state.prefs);
+          if (ytPlayer && ytPlayer.setPlaybackQuality) {
+            ytPlayer.setPlaybackQuality(enabled ? 'small' : 'default');
+          }
+          renderSidebars();
+          renderMain();
+          updateMiniPlayerUI();
+        }
+
+        async function loadCategoryFeed(catId) {
+          state.category = catId;
+          state.loading = true;
+          renderMain();
+          const cat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+          state.videos = await fetchVideosForQuery(cat.query, catId);
+          state.loading = false;
+          renderMain();
+        }
+
+        function openSettingsModal() {
+          document.getElementById('input-client-id').value = state.config.clientId || '';
+          document.getElementById('input-api-key').value = state.config.apiKey || '';
+          document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-menu').onclick = () => document.getElementById('mobile-drawer').classList.remove('hidden');
+        document.getElementById('btn-close-drawer').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
+        document.getElementById('mobile-drawer-backdrop').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
+        document.getElementById('btn-brand').onclick = () => navigate('home');
+        document.getElementById('btn-sidebar-audio').onclick = () => toggleAudioOnly(!state.prefs.audioOnly);
+        document.getElementById('btn-mobile-audio').onclick = () => toggleAudioOnly(!state.prefs.audioOnly);
+        document.getElementById('btn-open-settings').onclick = openSettingsModal;
+        document.getElementById('btn-mobile-settings').onclick = () => {
+          document.getElementById('mobile-drawer').classList.add('hidden');
+          openSettingsModal();
+        };
+        document.getElementById('btn-close-settings').onclick = () => document.getElementById('settings-modal').classList.add('hidden');
+        document.getElementById('btn-cancel-settings').onclick = () => document.getElementById('settings-modal').classList.add('hidden');
+        document.getElementById('btn-save-settings').onclick = () => {
+          state.config.clientId = document.getElementById('input-client-id').value.trim();
+          state.config.apiKey = document.getElementById('input-api-key').value.trim();
+          saveJson(STORAGE_CONFIG, state.config);
+          document.getElementById('settings-modal').classList.add('hidden');
+        };
+
+        document.getElementById('btn-account-header').onclick = () => {
+          if (state.accessToken) {
+            state.accessToken = null;
+            state.userProfile = null;
+            state.subscriptions = [];
+            state.likedVideos = [];
+            state.playlists = [];
+            renderHeaderAccount();
+            renderMain();
+          } else {
+            triggerGoogleLogin();
+          }
+        };
+
+        document.getElementById('search-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const q = document.getElementById('search-input').value.trim();
+          if (!q) return;
+
+          const directId = extractVideoId(q);
+          if (directId) {
+            state.isMinimized = false;
+            state.section = 'watch';
+            startPlayback({
+              id: directId,
+              title: 'Memuat video YouTube...',
+              channelTitle: 'YouTube',
+              thumbnail: directThumb(directId),
+              durationText: '',
+              durationSeconds: 0,
+              viewsText: '',
+              publishedText: '',
+            });
+            renderSidebars();
+            renderMain();
+            return;
+          }
+
+          state.searchQuery = q;
+          state.section = 'search';
+          state.loading = true;
+          if (state.currentVideo) state.isMinimized = true;
+          renderSidebars();
+          renderMain();
+          updateMiniPlayerUI();
+
+          state.searchResults = await fetchVideosForQuery(q, 'all');
+          state.loading = false;
+          renderMain();
+        };
+
+        document.getElementById('mini-btn-audio').onclick = () => toggleAudioOnly(!state.prefs.audioOnly);
+        document.getElementById('mini-btn-play').onclick = () => {
+          if (!ytPlayer) return;
+          state.isPlaying ? ytPlayer.pauseVideo() : ytPlayer.playVideo();
+        };
+        document.getElementById('mini-btn-next').onclick = playNext;
+        const expandFn = () => {
+          state.isMinimized = false;
+          state.section = 'watch';
+          renderSidebars();
+          renderMain();
+          updateMiniPlayerUI();
+        };
+        document.getElementById('mini-btn-expand').onclick = expandFn;
+        document.getElementById('mini-meta').onclick = expandFn;
+        document.getElementById('mini-btn-close').onclick = () => {
+          if (ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
+          state.currentVideo = null;
+          state.isMinimized = false;
+          state.isPlaying = false;
+          updateMiniPlayerUI();
+          syncPlayerHostPosition();
+        };
+
+        renderHeaderAccount();
+        renderSidebars();
+        loadCategoryFeed('all');
+      })();
     </script>
   </body>
 </html>
