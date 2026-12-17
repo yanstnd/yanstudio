@@ -20,7 +20,6 @@
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
     <style>
       :root {
         --font-display: 'Outfit', system-ui, sans-serif;
@@ -280,7 +279,6 @@
         const VIDEO_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
         const STORAGE_PREFS = 'yans_studio_prefs_v1';
         const STORAGE_HISTORY = 'yans_studio_history_v1';
-        const OAUTH_CLIENT_ID = '52322100765-c2m7t839e12fuf975s7ihck5bcrp224t.apps.googleusercontent.com';
         const FIREBASE_CONFIG = {
           projectId: 'gen-lang-client-0469673292',
           appId: '1:52322100765:web:dea4dc612a2a0d59f588f4',
@@ -397,7 +395,6 @@
         let ytReadyPromise = null;
         let stageSlotEl = null;
         let stageObserver = null;
-        let tokenClient = null;
         let playRequestSeq = 0;
 
         function loadJson(key, fallback) {
@@ -1280,8 +1277,12 @@
         }
 
         let preloadedFb = null;
-        if (window.location.protocol.startsWith('http')) {
-          Promise.all([
+        let fbLoadPromise = null;
+
+        function ensureFirebaseLoaded() {
+          if (preloadedFb) return Promise.resolve(preloadedFb);
+          if (fbLoadPromise) return fbLoadPromise;
+          fbLoadPromise = Promise.all([
             import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
             import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),
           ])
@@ -1292,8 +1293,17 @@
               provider.addScope('https://www.googleapis.com/auth/youtube.readonly');
               provider.setCustomParameters({ prompt: 'select_account' });
               preloadedFb = { authMod, fbAuth, provider };
+              return preloadedFb;
             })
-            .catch(() => {});
+            .catch((err) => {
+              fbLoadPromise = null;
+              throw err;
+            });
+          return fbLoadPromise;
+        }
+
+        if (window.location.protocol.startsWith('http')) {
+          ensureFirebaseLoaded().catch(() => {});
         }
 
         function triggerGoogleLogin() {
@@ -1308,55 +1318,13 @@
           state.isLoggingIn = true;
           renderHeaderAccount();
 
-          // Jalankan GIS OAuth synchronously agar tidak diblokir popup blocker browser
-          if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-            try {
-              tokenClient = window.google.accounts.oauth2.initTokenClient({
-                client_id: OAUTH_CLIENT_ID,
-                scope: 'https://www.googleapis.com/auth/youtube.readonly',
-                prompt: 'select_account',
-                callback: async (resp) => {
-                  state.isLoggingIn = false;
-                  if (resp && resp.access_token) {
-                    state.accessToken = resp.access_token;
-                    await loadYouTubeAccountData(resp.access_token);
-                  } else {
-                    showAuthNotice('Login dibatalkan atau akses YouTube tidak diberikan.');
-                  }
-                  renderHeaderAccount();
-                  renderMain();
-                },
-                error_callback: () => {
-                  state.isLoggingIn = false;
-                  if (preloadedFb) {
-                    runFirebasePopupLogin();
-                  } else {
-                    showAuthNotice('Pop-up login diblokir atau domain website belum terdaftar di Google OAuth.');
-                    renderHeaderAccount();
-                  }
-                },
-              });
-              tokenClient.requestAccessToken({ prompt: 'select_account' });
-              return;
-            } catch {}
-          }
-
           if (preloadedFb) {
             runFirebasePopupLogin();
             return;
           }
 
-          Promise.all([
-            import('https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js'),
-          ])
-            .then(([appMod, authMod]) => {
-              const fbApp = appMod.getApps().length > 0 ? appMod.getApps()[0] : appMod.initializeApp(FIREBASE_CONFIG);
-              const fbAuth = authMod.getAuth(fbApp);
-              const provider = new authMod.GoogleAuthProvider();
-              provider.addScope('https://www.googleapis.com/auth/youtube.readonly');
-              provider.setCustomParameters({ prompt: 'select_account' });
-              preloadedFb = { authMod, fbAuth, provider };
+          ensureFirebaseLoaded()
+            .then(() => {
               runFirebasePopupLogin();
             })
             .catch(() => {
@@ -1390,7 +1358,11 @@
             .catch((fbErr) => {
               const code = fbErr && fbErr.code ? String(fbErr.code) : '';
               if (code === 'auth/unauthorized-domain') {
-                showAuthNotice(`Domain ${window.location.hostname} belum didaftarkan di Firebase Auth Authorized Domains.`);
+                showAuthNotice(`Domain "${window.location.hostname}" belum terdaftar di Firebase Authorized Domains. Tambahkan domain tersebut agar login Google aktif di website Anda, atau tonton langsung tanpa login.`);
+              } else if (code === 'auth/popup-blocked') {
+                showAuthNotice('Pop-up login diblokir oleh browser. Izinkan pop-up untuk situs ini lalu klik Login YouTube kembali.');
+              } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+                showAuthNotice('Jendela login ditutup sebelum selesai. Klik Login YouTube untuk mencoba lagi.');
               } else {
                 showAuthNotice('Login dibatalkan atau pop-up diblokir. Izinkan pop-up lalu coba lagi.');
               }
@@ -2056,6 +2028,9 @@
 
         document.getElementById('btn-account-header').onclick = () => {
           if (state.accessToken) {
+            if (preloadedFb) {
+              preloadedFb.authMod.signOut(preloadedFb.fbAuth).catch(() => {});
+            }
             state.accessToken = null;
             state.userProfile = null;
             state.subscriptions = [];
