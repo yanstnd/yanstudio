@@ -4,11 +4,53 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yans Studio — powered by YouTube</title>
+    <meta name="theme-color" content="#0B0D11" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Yans Studio" />
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23FF0000' d='M30.8 9.2a3.9 3.9 0 0 0-2.7-2.8C25.7 5.8 16 5.8 16 5.8s-9.7 0-12.1.6A3.9 3.9 0 0 0 1.2 9.2C.6 11.6.6 16 .6 16s0 4.4.6 6.8a3.9 3.9 0 0 0 2.7 2.8c2.4.6 12.1.6 12.1.6s9.7 0 12.1-.6a3.9 3.9 0 0 0 2.7-2.8c.6-2.4.6-6.8.6-6.8s0-4.4-.6-6.8Z'/%3E%3Cpath fill='%23FFFFFF' d='M12.9 20.5 21 16l-8.1-4.5v9Z'/%3E%3C/svg%3E"
     />
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADrUlEQVR42u3dUXGkQBRA0ScBCUhAQiREAhKQMA4iAQlIQEIkjISR0FtTGapm85HdTQHp3ndu1f3cnx4uPGjCRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGqZEdCViLBFLiVjJL1wex0r3Pxz4fYmYS8StRBTyH7w9jp2+1TP+7EfkTs7NXBFKxOSMz4OuCFPtZ/3FD8WDXaq7GpSIoURc/Tg8yfuxNtR08Bt5+BMj0eDgpwgc/BTB+Te8Zn7WdE/QnRnAatFZmeuZz/ktOGt0Ovrg7839rPx+oD8yAK83sPrXJo48+1tgtmDv7E9XgZ0fe1pYtmS3ZwCjBWVjjnsGcLGgbMyLACgAAVAAAqAABEABCIACEAAFIAAKQAAUgAAoAAFQAAKgAARAAQiAAhAABSAACkAAFIBFfbbvP7QWAkjpy0spt1spl4u1EEDSADau11JeX62JAJIGsLGuxiIBJA5g4z4WdZ01EkDSAO7c7w/G0ToJIGkAz2PRMFgvASQNYGOejUUCSBzANhZNk7UTQNIANt7fP/69dRRAygCexyKPTQWQNoBtLLKbLIC0ATzvJhuLBJA2ALvJAhCA3WQBCOD3schusgDSBmA3WQACeOLtzVgkgMQB2E0WQPoA7CYLQABeshOAAOwmC0AAdpMFIIDPLIvdZAEkDsBusgAEkP6TLQIQQOrdZAEIQAACMAIZgQTgJlgAAvAYVAACsBEmAAF4FUIAAvAynAAE4HVoAQjAH8QIQAD+JFIAAvBH8QIQgM+iCEAAPowlAAH4NKIABODjuAIQwHEB2MUVQNoA/AcZAkgZgF1cAaQMwC6uANIG4KU1AaQMwC6uAFIGcB937OIKIGUAdnEFkDIAu7gCSBlA3k+PCCB1AHZxBZDW+6hj3BEAKQBSAKQASAGQAiAFQAqAFAApAFIApABIAZACIAVACoAUAFljAKMFZWOOewbQWVA2Zhd7UiJmi8pGnGNvSkRvYdmIfRyBqwBTnv0/XQVuFpmVejvs7P8UwWShWalTnEGJWC02K3ONs3g8Fr1adFbidffHnn8RweB+gJXM/UP8BCJg2oNfBEx/8H+KwD0Bz5z56zj4P90YL34cHuxy+g3vN/YJjEQ8YuSZogUeVwOvTXC31xuqPuv/4dWJ2RWB3zzjz4e/2nDiFWF8zG8r+YXL41jpAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQML8AfbocoHZ8wVUAAAAASUVORK5CYII=" />
+    <link rel="icon" type="image/png" sizes="512x512" href="data:image/png;base64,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" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAADuklEQVR42u3dPU4bURSA0bEx4scOcloqlkBLxxLoaOloqahpUrOELIGCBSCxAZaAWAHs4EXX0kiAEFXmDXPfGelTilTxPbHveOxxt/z1u0hZ6jwIAloCWgJaAlpAS0BLQEtAS0ALaAloCWgJaAloAS0BLQEtAS0BLaAloCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0ALaAyGg/2eHq3W53F2Wx62FJljMLmbYPOh4EP7s7JW32ayUrtOEixnGLMeGPRro6519kJPCjtk2Azr+B8fLlOHnLmY8xrN1VdAny4PyMp8beCPFrGPmKUHHP8yK0eYKUhN1B7Myoe5q7MzWDIWBGjv14KDvF9sGqk1hYdKgz/dWBqkPhYlJgo6XF3uzvtqnh1w9BgMdV40MUF8VNiYH2omgvjtBnBRou7PG2qU764YyrR1AC2igBbQEtIAGWkADLaCBFtAS0AIaaAENtIAGWkALaKB/RH//lnJ2BiXQSXp4KJsj/jw6ghPoJKD74+amlPUaUqCTgI7j9bWUiwtQgU4Cuj/i746PgQU6Cej+iBNHawjQaUD3a8jVFbxAJwHdH09PpZyeQgx0EtD9cXfnbT6gE4Hu15B4mw9ooFOA7o/n5+bXEKAzgX7/Nl+jawjQGUE3fLUR6Myg+zWkoauNQGcH3djVRqBbAd0ft7ep1xCgWwOd/Goj0C2CTny1EeiWQb//0FOSt/mABjrV1UaggU51tRFooIEG2soBNNBOCoEG2tt2QAPtwgrQLn0DDbQPJwENtI+PAg20D/gD7StYvoIFtC/JAg202xgADbQbzQANtFuBAe1mjUAD7Xa6QAPthudAA+0nKYBuA7QfDQI6BWg/6wZ0ivzwJtAS0AIaaAENtIAGWkBLQAtooAU00AIaaAEtAS2ggRbQQAvoz53vrQxN3xZGJgM6epnPDU5fFjaGcjcYaGuHaq8bg4I+XK3L22xmgPpQmAgbkwNtl1bN3bkK6Oh+sW2Q2hQWhvY2OOh4eXGCqDAw5KpRDXR0sjywTze+N4eBGtaqgIYa5lrOqoHuUVs/2lozamKuDrrfqR+3FgaevJhxjZ15dNB91zv7VpCkK0bMdixXo4Hun63jqhHYOSDHLMd4Vv4xoN/Dvtxdbl6mNL1idmND/lGgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0ALagyCgJaAloCWgBbQEtAS0BLQEtICWgJaAloCWgBbQEtAS0BLQEtACWgJaAloCWvrcP7Xu/3/Z+w2SAAAAAElFTkSuQmCC" />
+    <link id="yans-pwa-manifest" rel="manifest" />
+    <script>
+      (function () {
+        try {
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__yansDeferredPwaPrompt = e;
+            window.dispatchEvent(new CustomEvent('yans-pwa-ready'));
+          });
+          if (!/^https?:$/i.test(location.protocol)) return;
+          var baseScope = new URL('./', location.href).href;
+          var manifest = {
+            id: baseScope,
+            name: 'Yans Studio — powered by YouTube',
+            short_name: 'Yans Studio',
+            description: 'Pemutar YouTube bebas iklan dengan akun sinkron, mode audio saja, serta pemutaran mini dan latar belakang.',
+            theme_color: '#0B0D11',
+            background_color: '#0B0D11',
+            display: 'standalone',
+            start_url: location.href,
+            scope: baseScope,
+            icons: [
+              { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADrUlEQVR42u3dUXGkQBRA0ScBCUhAQiREAhKQMA4iAQlIQEIkjISR0FtTGapm85HdTQHp3ndu1f3cnx4uPGjCRgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGqZEdCViLBFLiVjJL1wex0r3Pxz4fYmYS8StRBTyH7w9jp2+1TP+7EfkTs7NXBFKxOSMz4OuCFPtZ/3FD8WDXaq7GpSIoURc/Tg8yfuxNtR08Bt5+BMj0eDgpwgc/BTB+Te8Zn7WdE/QnRnAatFZmeuZz/ktOGt0Ovrg7839rPx+oD8yAK83sPrXJo48+1tgtmDv7E9XgZ0fe1pYtmS3ZwCjBWVjjnsGcLGgbMyLACgAAVAAAqAABEABCIACEAAFIAAKQAAUgAAoAAFQAAKgAARAAQiAAhAABSAACkAAFIBFfbbvP7QWAkjpy0spt1spl4u1EEDSADau11JeX62JAJIGsLGuxiIBJA5g4z4WdZ01EkDSAO7c7w/G0ToJIGkAz2PRMFgvASQNYGOejUUCSBzANhZNk7UTQNIANt7fP/69dRRAygCexyKPTQWQNoBtLLKbLIC0ATzvJhuLBJA2ALvJAhCA3WQBCOD3schusgDSBmA3WQACeOLtzVgkgMQB2E0WQPoA7CYLQABeshOAAOwmC0AAdpMFIIDPLIvdZAEkDsBusgAEkP6TLQIQQOrdZAEIQAACMAIZgQTgJlgAAvAYVAACsBEmAAF4FUIAAvAynAAE4HVoAQjAH8QIQAD+JFIAAvBH8QIQgM+iCEAAPowlAAH4NKIABODjuAIQwHEB2MUVQNoA/AcZAkgZgF1cAaQMwC6uANIG4KU1AaQMwC6uAFIGcB937OIKIGUAdnEFkDIAu7gCSBlA3k+PCCB1AHZxBZDW+6hj3BEAKQBSAKQASAGQAiAFQAqAFAApAFIApABIAZACIAVACoAUAFljAKMFZWOOewbQWVA2Zhd7UiJmi8pGnGNvSkRvYdmIfRyBqwBTnv0/XQVuFpmVejvs7P8UwWShWalTnEGJWC02K3ONs3g8Fr1adFbidffHnn8RweB+gJXM/UP8BCJg2oNfBEx/8H+KwD0Bz5z56zj4P90YL34cHuxy+g3vN/YJjEQ8YuSZogUeVwOvTXC31xuqPuv/4dWJ2RWB3zzjz4e/2nDiFWF8zG8r+YXL41jpAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADQML8AfbocoHZ8wVUAAAAASUVORK5CYII=', sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: 'data:image/png;base64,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', sizes: '512x512', type: 'image/png', purpose: 'any' },
+              { src: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAN7UlEQVR42u3drW4baRiG4dhO4sZOmiwtKg4yLSsMDCstKzUKLikOCS8pL+gBVOoJWDmCqEfQnMGs3m5GsrKq6jh/nnmukS6yYLXyZr7v9oznna3pwT8NAJBly4cAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAACAAfBAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAACAAfAgAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAA/N/x9LA5G0+aH6NtgJXUmlFrhzVUANAxr/aPmg8vps3lcNQ0W1sAa6k1pNaSWlOsrQKADf+2/2Vnt7keDCxewIOpNaXWFlcFBAAbuvFbqIDHJgQEADZ+QAhYiwUAT32P/9N4zyIEPLtai/xGQADwBE4mB83P4dDCA2yMWpNqbbJGCwAe6Vv/xe7YYgNsrFqjXA0QADygN9OXvvUDnbkaUGuWtVsAcE/1DK5FBeiaWrus4QKANfmFP9D1JwWs5QKAO97vr3GcFhCg62ot87sAAcCKm78RvkDfRgqLAAGAzR8QAQgAbP6ACEAA2PwBRAACIIUf/AFpPwy09gsAj/p51A/wiCACIMvZeGIhAGLVGmgvEACR430tAEA6Y4MFQNyP/sz2B/jv3QF+FCgAYnzb3nHiA9yoNdHeIAB6793evhMe4JZaG+0RAqDXl/6vBwMnO8AttTa6FSAAeutid+xEB/iDWiPtFQKgd46nh05wgL+otdKeIQBM+wMwJRAB0F0nkwMnNsCKas20dwgA3/4BXAVAAJj4B2BCIALAy34AesnLggRA55/7dyIDrMdcAAHgbX8AgbwtUAB01uVw5CQGWFOtofYSAdBJTmCA+7GXCAABACAAEAACAEAAIAAEAIAAQAAIAAABgAAQAAACAAEgAAAEAAJAAAAIAAGAAAAQAAIAAQAgAAQAAgBAAAgABACAABAACAAAASAAcPICCAABIAAAEAACQAAAIAAEgAAAQAAIAAEAgAAQAAIAQAAgAAQAgABAAAgAAAGAABAAAAIAASAAAAQAAkAAAAgABIAAABAAAgABACAABAACAEAACAAEAIAAEAAIAAABIAAQAAACQAAgAAAEgAAQAAAIAAEgAAAQAAJAAAAgAASAAABAAAgAAUAfffzYNK9f+xxAAAgAAUCU79+b30eFwNGRzwMEgAAQAEQFQB2/fjXN+/c+ExAAAkAAEBUA7VH/bDbz2YAAEAACgKgAaI/Pn90WAAEgAAQAcQHQ3haYz31OCAB7iQAQAEQFQHssFk3z9q3PCwGAABAARAVAe3z96rFBBAACQAAQFwDtbYF6bNDnhwBAAAgAggKgPa6u3BZAACAABABxAbD82KDbAggABIAAICwA2sM0QQQAAkAAEBgA7W0B0wQRAAgAAUBYAJgmiABAAAgAggOgPc7P3RZAACAABABxAWCaIAIAASAACA0A0wQRAAgAAUBwACy/ZMhjgwgABIAAICwATBNEACAABAChAWCaIAIAASAACA4ALxlCAAgAH4IAIDgATBNEAAgABADBAdDeFjg99f8GASAAEABEBYBpgggAAYAAIDgATBNEAAgABADBAdA+NuglQwgAAYAAICwATBNEAAgABADBAbA8TdBtAQSAAEAAEBYApgkiAAQAAoDQADBNEAEgABAABAeAaYIIAAGAACA4AJZvC/h9AAJAACAACAoA0wQRAAIAAUBwACxPE3RbAAEgAAQAhAWAaYIIAAEgACA4AEwTRAAIAAEAoQGwfFvAY4MIAAEgABAAoYdpgggAASAAEAChR90WmM/9HSAABIAAQABEHqYJIgAEgABAAAQfpgkiAASAAEAABN8W8JIhBIAAEAAIgODbAqYJIgAEgABAAIQepgkiAASAAEAABB9eMiQAEAACAAEQ/PsA0wQFAAJAACAAgm8LzGb+fgQAAkAAIABME0QAIAAEAALANEEEAAJAACAAAo7FwjRBAYAAEAAIANME/X0JAASAAEAAmCaIAEAACAAEgABAACAABAACwC0ABIAAQAAgAPwIEAEgABAACACPASIABAACAAFgEBACQAAgABAARgEjAAQAAgAB8OiX+70MSAAgAAQAAiDo8DpgAYAAEAAIgLDL/R7rEwD2EgEgABAAIcfVVdOcnvobQQAIAAGAADDFDwGAABAACABT/BAACAABgADo+OV+U/wQAAJAACAATPEDASAABAACwBQ/BAACQAAgADr/WJ/L/QgAASAAEACm+IEAEAACAAHQx+P83OV+BIAAEAAQEwCm+CEABIAAgKAAMMUPASAAEAAEBUA7xc/lfgSAAEAAEBIApvghAAQAAoCgADDFDwEgABAABAWAl/YgAAQAAoCwADDFDwEgABAABAXAYuFyPwJAACAAiAkAU/wQAAIAAUBYAJjihwAQAAgAggKg/ttmM/+PEAACAAFARACY4ocAEAAIAMICwBQ/BIAAQAAQFACm+CEABAACgKAAMMUPASAAfAgCgKAAMMUPAYAAEACEBUBN8XO5HwGAABAAhASAKX4IAASAACAoAOpy/3zus0YAIAAEADEBYIofAgABIAAICgBT/BAACAABQFAA1GN9XtqDAEAACACCAsAUPwQAAkAAEBQA9e/wWB8CAAEgAAgJAFP8EAAIAAFAUACY4ocAQAAIAMICwEt7EAAIAAFAUACY4ocAQAAIAIICwBQ/EAACQAAQFgD10h6P9YEAEAACgJAAMMUPBIAAEAAEBUBd7jfFDwSAABAABAWAKX4gAASAACBIbfwe6wMBIAAEAAACQAAIAAAEgAAQAAACAAEgAAAEAAJAAAAIAASAAAAQAAgAAQAgABAAAgBAACAABACAABAACAAAASAAEAAAAkAAIAAABIAAQAAACAABgAAAEAACAAEAIAAEgAAAQAAIAAEAgAAQAAIAAAEgAAQAAAJAAAgAAAGAABAAAAIAASAAAAQAAkAAAAgABIAAABAACAABACAAEAACAEAACAAEAIAAEAAIAAABIAAQAAACQAAgAAAEgABAAAAIAAGAAAAQAAJAAAAgAASAAABAAAgAAQCAABAAvXI5HDmBAdZUa6i9RAB00tl44iQGWFOtofYSAdBJr/aPnMQAa6o11F4iADrry86uExngjmrttIcIgE57M33pZAa4o1o77SECoPN+jLad0AArqjXT3iEAeuFkcuCkBlhRrZn2DgHgKgCAb/8IgO46nh46uQH+otZKe4YA6J2L3bETHOAPao20VwiA3s4FuB4MnOgAt9Ta6Ll/AdBr7/b2newAt9TaaI8QAL33bXvHCQ9wo9ZEe4MAiLkV8HM4dOID8WotdOlfAJgQCGDiHwLA2wIB+szb/gSAlwVZCIAwXvYjADAlEDDtDwGQ+6PAy+HIwgD0Xq11fvQnABABgM0fAYAIAGz+CAARAGDzRwCkRYAfBgJ9+cGfzV8A4BFBwKN+CABW8eHF1EICdE6tXdZwAcADjA327gCgK7P9jfcVADzw7wIudscWGGBj1Rrlfr8A4JGcTA5cDQA27lt/rU3WaAHAE1wN+DTes/AAz67WIt/6BQBP7Hh66EkB4Nl+4V9rkLVYACAEABs/AoDnDIHrwcBCBTyYWlNs/AKAjvxGoJ7BNVIYuO8I31pL3OMXAHT0qsDZePJ7HCfAKmrN8G1fAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAAAeBDAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAAIAABAAAAAAgAAEAAAgAAAAAQAACAAAAABAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAQAACAAAAABAAAIAAAAAEAAAgAAEAAAAACAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAAAEAAAgAAAAAQAACAAAQAAAAAIAABAAAIAAAABu/AubiiJYBpFkHgAAAABJRU5ErkJggg==', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+            ]
+          };
+          var link = document.getElementById('yans-pwa-manifest');
+          if (link) {
+            link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+          }
+        } catch (_) {}
+      })();
+    </script>
     <meta
       name="description"
       content="Yans Studio powered by YouTube: pemutar YouTube bebas iklan, bisa tanpa login atau login akun YouTube, mode khusus audio, serta pemutaran mini dan latar belakang."
@@ -124,6 +166,16 @@
 
       <div id="header-account-wrap" class="relative shrink-0 flex items-center gap-2">
         <button
+          id="btn-install-header"
+          type="button"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-lg bg-[#13161C] hover:bg-[#1A1E26] border border-white/[0.1] text-xs font-medium text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
+        >
+          <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+          <span>Install Aplikasi</span>
+        </button>
+        <button
           id="btn-account-header"
           type="button"
           class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 flex items-center gap-2"
@@ -152,6 +204,16 @@
           >
             <span>Audio Saja</span>
             <span id="sidebar-audio-state" class="font-mono-num">OFF</span>
+          </button>
+          <button
+            id="btn-install-sidebar"
+            type="button"
+            class="hidden w-full items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium bg-[#13161C] border border-white/[0.08] text-slate-200 hover:text-white hover:border-white/[0.2] transition-colors"
+          >
+            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <span>Install Aplikasi</span>
           </button>
           <p class="text-[11px] text-slate-500 px-1 pt-1">Yans Studio · powered by YouTube</p>
         </div>
@@ -284,7 +346,7 @@
         class="hidden absolute inset-0 bg-[#0B0D11] flex flex-col items-center justify-center gap-2 z-10 text-center px-4"
       >
         <span class="text-sm font-semibold text-white">Pelindung Bebas Iklan Aktif</span>
-        <span class="text-xs text-slate-400">Menunggu aliran video utama...</span>
+        <span class="text-xs text-slate-400">Melewati iklan secara otomatis & menjaga audio tetap senyap...</span>
       </div>
     </div>
 
@@ -421,6 +483,10 @@
         let stageSlotEl = null;
         let stageObserver = null;
         let playRequestSeq = 0;
+        let confirmedMainDur = 0;
+        let lastConfirmedMainTime = 0;
+        let adBypassRetries = 0;
+        let lastAdBypassAt = 0;
 
         function loadJson(key, fallback) {
           try {
@@ -1083,6 +1149,25 @@
             state.watchDetails = { title, channelTitle };
           }
 
+          if (state.accessToken && state.currentVideo && state.currentVideo.id === videoId && !state.currentVideo.durationSeconds) {
+            fetch(
+              `https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${encodeURIComponent(videoId)}`,
+              { headers: { Authorization: `Bearer ${state.accessToken}` } }
+            )
+              .then((r) => (r.ok ? r.json() : null))
+              .then((j) => {
+                const it = j && j.items && j.items[0];
+                if (it && state.currentVideo && state.currentVideo.id === videoId) {
+                  const d = parseIsoDuration(it.contentDetails?.duration);
+                  if (d.seconds > 0) {
+                    state.currentVideo.durationSeconds = d.seconds;
+                    state.currentVideo.durationText = d.text;
+                  }
+                }
+              })
+              .catch(() => {});
+          }
+
           const relatedSearch = await fetchVideosForQuery(title.slice(0, 60), 'all');
           state.relatedVideos = relatedSearch.filter((v) => v.id !== videoId).slice(0, 14);
 
@@ -1234,13 +1319,15 @@
         }
 
         async function resolveNativeStream(videoId) {
-          const rawList = String(state.config.streamUrl || '')
+          const customBases = String(state.config.streamUrl || '')
             .split(',')
             .map((s) => s.trim().replace(/\/+$/, ''))
             .filter((s) => /^https?:\/\//i.test(s));
+          const rawList = Array.from(new Set([...customBases, ...PIPED_MIRRORS]));
           for (const base of rawList) {
+            const isCustom = customBases.includes(base);
             const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 5500);
+            const timer = setTimeout(() => ctrl.abort(), isCustom ? 5000 : 2500);
             try {
               // 1. Piped (/streams/:id)
               const pipedRes = await fetch(`${base}/streams/${encodeURIComponent(videoId)}`, { signal: ctrl.signal }).catch(() => null);
@@ -1366,6 +1453,13 @@
 
         async function startPlayback(video) {
           const seq = ++playRequestSeq;
+          confirmedMainDur = 0;
+          lastConfirmedMainTime = 0;
+          adBypassRetries = 0;
+          lastAdBypassAt = 0;
+          state.adShield = false;
+          const shieldOverlay = document.getElementById('ad-shield-overlay');
+          if (shieldOverlay) shieldOverlay.classList.add('hidden');
           state.currentVideo = Object.assign({}, video);
           state.currentTime = 0;
           state.duration = video.durationSeconds || 0;
@@ -1512,15 +1606,64 @@
             const overlay = document.getElementById('ad-shield-overlay');
             if (state.playbackMode === 'embed' && ytPlayer) {
               const vd = ytPlayer.getVideoData ? ytPlayer.getVideoData() : null;
-              if (vd && vd.video_id && vd.video_id !== state.currentVideo.id) {
+              const activeVid = vd && vd.video_id;
+              const pState = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+              const S = window.YT && window.YT.PlayerState;
+              const isActiveState = S && (pState === S.PLAYING || pState === S.BUFFERING);
+              const pDur = ytPlayer.getDuration ? ytPlayer.getDuration() || 0 : 0;
+              const isLive = state.currentVideo.durationText === 'LIVE';
+              const expectedDur = state.currentVideo.durationSeconds || 0;
+
+              const idMismatch = Boolean(activeVid && activeVid !== state.currentVideo.id);
+              const missingMetaWhilePlaying = Boolean(
+                S && pState === S.PLAYING && vd && (!vd.title || !vd.author)
+              );
+              const expectedMismatch =
+                !isLive &&
+                expectedDur > 0 &&
+                pDur > 0 &&
+                ((expectedDur > 45 && pDur <= 125 && Math.abs(pDur - expectedDur) > 12) ||
+                  (expectedDur <= 45 && Math.abs(pDur - expectedDur) > 4));
+              const midRollDrop =
+                !isLive &&
+                confirmedMainDur > 0 &&
+                pDur > 0 &&
+                Math.abs(pDur - confirmedMainDur) > 8;
+
+              const isAdDetected =
+                isActiveState &&
+                (idMismatch || missingMetaWhilePlaying || expectedMismatch || midRollDrop);
+
+              if (isAdDetected) {
                 state.adShield = true;
-                if (!ytPlayer.isMuted()) ytPlayer.mute();
+                if (ytPlayer.isMuted && !ytPlayer.isMuted()) ytPlayer.mute();
                 if (overlay) overlay.classList.remove('hidden');
+
+                const now = Date.now();
+                if (adBypassRetries < 2 && now - lastAdBypassAt > 1800) {
+                  adBypassRetries += 1;
+                  lastAdBypassAt = now;
+                  const resumeSec = lastConfirmedMainTime > 3 ? Math.floor(lastConfirmedMainTime) : 1;
+                  if (ytPlayer.loadVideoById) {
+                    ytPlayer.loadVideoById(state.currentVideo.id, resumeSec);
+                  }
+                }
                 return;
-              } else if (state.adShield) {
+              }
+
+              if (state.adShield && S && pState === S.PLAYING && pDur > 0) {
                 state.adShield = false;
-                if (!state.isMuted) ytPlayer.unMute();
+                if (!state.isMuted) {
+                  if (ytPlayer.unMute) ytPlayer.unMute();
+                  if (ytPlayer.setVolume) ytPlayer.setVolume(state.prefs.volume);
+                }
                 if (overlay) overlay.classList.add('hidden');
+              }
+
+              const curTime = ytPlayer.getCurrentTime ? ytPlayer.getCurrentTime() || 0 : 0;
+              if (S && pState === S.PLAYING && pDur > 0) {
+                confirmedMainDur = pDur;
+                if (curTime > 0) lastConfirmedMainTime = curTime;
               }
             } else if (overlay) {
               overlay.classList.add('hidden');
@@ -1742,7 +1885,26 @@
                   dedup.push(v);
                 }
               }
-              state.subFeedVideos = dedup.slice(0, 24);
+              const orderedSubIds = dedup.slice(0, 24).map((v) => v.id);
+              try {
+                const subDetailRes = await fetch(
+                  `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${encodeURIComponent(orderedSubIds.join(','))}`,
+                  { headers, cache: 'no-store' }
+                );
+                if (subDetailRes.ok) {
+                  const sdJson = await subDetailRes.json();
+                  const sdMap = new Map();
+                  for (const item of sdJson.items || []) {
+                    const mapped = mapYtVideoItem(item);
+                    if (VIDEO_ID_RE.test(mapped.id)) sdMap.set(mapped.id, mapped);
+                  }
+                  state.subFeedVideos = orderedSubIds.map((id) => sdMap.get(id)).filter(Boolean);
+                } else {
+                  state.subFeedVideos = dedup.slice(0, 24);
+                }
+              } catch {
+                state.subFeedVideos = dedup.slice(0, 24);
+              }
             }
           }
 
@@ -1781,7 +1943,7 @@
               handleExpiredOAuthSession();
             } else if (res.ok) {
               const data = await res.json();
-              state.playlistVideos = (data.items || []).map((it) => {
+              const rawItems = (data.items || []).map((it) => {
                 const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId;
                 return {
                   id: vid,
@@ -1794,6 +1956,21 @@
                   publishedText: '',
                 };
               }).filter((v) => VIDEO_ID_RE.test(v.id));
+              if (rawItems.length > 0) {
+                const dRes = await fetch(
+                  `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${encodeURIComponent(rawItems.map((x) => x.id).join(','))}`,
+                  { headers: { Authorization: `Bearer ${state.accessToken}` } }
+                ).catch(() => null);
+                if (dRes && dRes.ok) {
+                  const dj = await dRes.json();
+                  const dMap = new Map((dj.items || []).map((it) => [it.id, mapYtVideoItem(it)]));
+                  state.playlistVideos = rawItems.map((v) => dMap.get(v.id) || v);
+                } else {
+                  state.playlistVideos = rawItems;
+                }
+              } else {
+                state.playlistVideos = [];
+              }
             }
           } catch {}
           state.loading = false;
@@ -1819,7 +1996,7 @@
                 handleExpiredOAuthSession();
               } else if (res.ok) {
                 const data = await res.json();
-                state.channelVideos = (data.items || []).map((it) => {
+                const rawItems = (data.items || []).map((it) => {
                   const vid = it.contentDetails?.videoId || it.snippet?.resourceId?.videoId;
                   return {
                     id: vid,
@@ -1832,6 +2009,21 @@
                     publishedText: '',
                   };
                 }).filter((v) => VIDEO_ID_RE.test(v.id));
+                if (rawItems.length > 0) {
+                  const dRes = await fetch(
+                    `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${encodeURIComponent(rawItems.map((x) => x.id).join(','))}`,
+                    { headers: { Authorization: `Bearer ${state.accessToken}` } }
+                  ).catch(() => null);
+                  if (dRes && dRes.ok) {
+                    const dj = await dRes.json();
+                    const dMap = new Map((dj.items || []).map((it) => [it.id, mapYtVideoItem(it)]));
+                    state.channelVideos = rawItems.map((v) => dMap.get(v.id) || v);
+                  } else {
+                    state.channelVideos = rawItems;
+                  }
+                } else {
+                  state.channelVideos = [];
+                }
               }
             }
             if (state.channelVideos.length === 0) {
@@ -2986,6 +3178,41 @@
         }
         renderHeaderAccount();
         renderSidebars();
+        function syncPwaInstallUi() {
+          const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          const canInstall = !isStandalone && Boolean(window.__yansDeferredPwaPrompt);
+          const hBtn = document.getElementById('btn-install-header');
+          const sBtn = document.getElementById('btn-install-sidebar');
+          if (hBtn) {
+            hBtn.classList.toggle('hidden', !canInstall);
+            hBtn.classList.toggle('sm:inline-flex', canInstall);
+          }
+          if (sBtn) {
+            sBtn.classList.toggle('hidden', !canInstall);
+            sBtn.classList.toggle('flex', canInstall);
+          }
+        }
+        async function triggerPwaInstall() {
+          const promptEvt = window.__yansDeferredPwaPrompt;
+          if (!promptEvt) return;
+          await promptEvt.prompt();
+          const choice = await promptEvt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            window.__yansDeferredPwaPrompt = null;
+          }
+          syncPwaInstallUi();
+        }
+        const installHeaderBtn = document.getElementById('btn-install-header');
+        const installSidebarBtn = document.getElementById('btn-install-sidebar');
+        if (installHeaderBtn) installHeaderBtn.onclick = triggerPwaInstall;
+        if (installSidebarBtn) installSidebarBtn.onclick = triggerPwaInstall;
+        window.addEventListener('yans-pwa-ready', syncPwaInstallUi);
+        window.addEventListener('appinstalled', () => {
+          window.__yansDeferredPwaPrompt = null;
+          syncPwaInstallUi();
+        });
+        syncPwaInstallUi();
+
         loadCategoryFeed('all', true);
       })();
     </script>
