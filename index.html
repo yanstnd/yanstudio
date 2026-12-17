@@ -202,6 +202,18 @@
             </button>
           </div>
         </div>
+        <div id="sync-needed-banner" class="hidden max-w-[1440px] w-full mx-auto px-4 md:px-6 pt-4">
+          <div class="rounded-xl border border-white/[0.1] bg-[#13161C] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <p id="sync-needed-text" class="text-xs md:text-sm text-slate-300"></p>
+            <button
+              id="btn-sync-banner"
+              type="button"
+              class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0"
+            >
+              Sinkronkan YouTube
+            </button>
+          </div>
+        </div>
         <main id="main-content" class="flex-1 min-w-0 pb-28"></main>
       </div>
     </div>
@@ -646,6 +658,59 @@
           );
         }
 
+        async function parseYtApiError(res) {
+          const text = await res.text().catch(() => '');
+          let reason = '';
+          let msg = '';
+          try {
+            const parsed = JSON.parse(text);
+            msg = parsed?.error?.message || '';
+            reason = parsed?.error?.errors?.[0]?.reason || parsed?.error?.details?.[0]?.reason || '';
+          } catch {
+            msg = text.slice(0, 180);
+          }
+          const lower = `${reason} ${msg}`.toLowerCase();
+          let kind = 'other';
+          if (
+            lower.includes('accessnotconfigured') ||
+            lower.includes('service_disabled') ||
+            lower.includes('has not been used in project') ||
+            lower.includes('is disabled') ||
+            (res.status === 403 && lower.includes('permission denied on the service'))
+          ) {
+            kind = 'api_disabled';
+          } else if (
+            lower.includes('insufficientpermissions') ||
+            lower.includes('insufficient authentication scopes') ||
+            lower.includes('access_token_scope_insufficient')
+          ) {
+            kind = 'scope_missing';
+          } else if (lower.includes('quota')) {
+            kind = 'quota';
+          }
+          return { status: res.status, kind, reason, message: msg || `YouTube API error (${res.status})` };
+        }
+
+        function describeYtApiError(info) {
+          if (info.kind === 'api_disabled') {
+            return 'YouTube Data API v3 belum aktif di Google Cloud project gen-lang-client-0469673292. Aktifkan "YouTube Data API v3" di Google Cloud Console lalu klik Sinkronkan YouTube.';
+          }
+          if (info.kind === 'scope_missing') {
+            return 'Izin akses YouTube belum dicentang saat login Google. Klik Sinkronkan YouTube dan centang semua kotak izin melihat akun YouTube Anda.';
+          }
+          if (info.kind === 'quota') {
+            return 'Kuota harian YouTube Data API tercapai untuk sementara.';
+          }
+          return `Gagal sinkronisasi akun YouTube (${info.status}): ${info.message}`;
+        }
+
+        function makeYtApiError(info) {
+          const err = new Error(info.message);
+          err.name = 'YouTubeApiError';
+          err.ytInfo = info;
+          return err;
+        }
+
         function handleExpiredOAuthSession() {
           clearOAuthSession();
           state.accessToken = null;
@@ -671,7 +736,11 @@
             { headers, cache: 'no-store' }
           );
           if (res.status === 401) throw new Error('AUTH_EXPIRED');
-          if (!res.ok) return [];
+          if (!res.ok) {
+            const info = await parseYtApiError(res);
+            if (info.kind === 'api_disabled' || info.kind === 'scope_missing') throw makeYtApiError(info);
+            return [];
+          }
           const json = await res.json();
           const ids = Array.from(
             new Set((json.items || []).map(extractActivityVideoId).filter((id) => VIDEO_ID_RE.test(id)))
@@ -694,52 +763,66 @@
 
         async function fetchAccountHomeFeed(token) {
           const headers = { Authorization: `Bearer ${token}` };
-          const [subRes, likeRes, actRes, popRes] = await Promise.all([
-            fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=40&order=relevance', { headers, cache: 'no-store' }),
-            fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&myRating=like&maxResults=15', { headers, cache: 'no-store' }),
-            fetch('https://www.googleapis.com/youtube/v3/activities?part=snippet,contentDetails&mine=true&maxResults=20', { headers, cache: 'no-store' }).catch(() => null),
-            fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=ID&maxResults=16', { headers, cache: 'no-store' }),
+          const [subRes, likeRes, actRes] = await Promise.all([
+            fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=50&order=relevance', { headers, cache: 'no-store' }),
+            fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&myRating=like&maxResults=24', { headers, cache: 'no-store' }),
+            fetch('https://www.googleapis.com/youtube/v3/activities?part=snippet,contentDetails&mine=true&maxResults=25', { headers, cache: 'no-store' }).catch(() => null),
           ]);
 
-          if (subRes.status === 401 || likeRes.status === 401 || popRes.status === 401 || (actRes && actRes.status === 401)) {
+          if (subRes.status === 401 || likeRes.status === 401 || (actRes && actRes.status === 401)) {
             throw new Error('AUTH_EXPIRED');
+          }
+          for (const r of [subRes, likeRes, actRes]) {
+            if (r && !r.ok) {
+              const info = await parseYtApiError(r);
+              if (info.kind === 'api_disabled' || info.kind === 'scope_missing') {
+                throw makeYtApiError(info);
+              }
+            }
           }
 
           const subJson = subRes.ok ? await subRes.json() : { items: [] };
           const likeJson = likeRes.ok ? await likeRes.json() : { items: [] };
           const actJson = actRes && actRes.ok ? await actRes.json() : { items: [] };
-          const popJson = popRes.ok ? await popRes.json() : { items: [] };
 
           const subChannels = (subJson.items || [])
             .map((it) => it.snippet?.resourceId?.channelId)
             .filter((id) => typeof id === 'string' && id.startsWith('UC'));
+          const subTitles = (subJson.items || [])
+            .map((it) => it.snippet?.title)
+            .filter((t) => typeof t === 'string' && t.length > 0);
 
-          const likedChannels = (likeJson.items || [])
+          const likedItems = likeJson.items || [];
+          const likedChannels = likedItems
             .map((it) => it.snippet?.channelId)
             .filter((id) => typeof id === 'string' && id.startsWith('UC'));
+          const likedTitles = likedItems
+            .map((it) => it.snippet?.title)
+            .filter((t) => typeof t === 'string' && t.length > 0);
 
-          const topSubs = subChannels.slice(0, 4);
-          const rotatedSubs = shuffleList(subChannels.slice(4)).slice(0, 6);
-          const extraLiked = shuffleList(
-            Array.from(new Set(likedChannels)).filter((id) => !topSubs.includes(id) && !rotatedSubs.includes(id))
-          ).slice(0, 3);
-          const selectedChannels = Array.from(new Set([...topSubs, ...rotatedSubs, ...extraLiked])).slice(0, 12);
-
-          const entries = [];
+          const activityIds = [];
           for (const item of actJson.items || []) {
             const vid = extractActivityVideoId(item);
-            if (VIDEO_ID_RE.test(vid)) {
-              entries.push({ id: vid, publishedAt: item.snippet?.publishedAt || '' });
+            if (VIDEO_ID_RE.test(vid) && !activityIds.includes(vid)) {
+              activityIds.push(vid);
             }
           }
 
+          const topSubs = subChannels.slice(0, 6);
+          const rotatedSubs = shuffleList(subChannels.slice(6)).slice(0, 8);
+          const extraLiked = shuffleList(
+            Array.from(new Set(likedChannels)).filter((id) => !topSubs.includes(id) && !rotatedSubs.includes(id))
+          ).slice(0, 4);
+          const selectedChannels = Array.from(new Set([...topSubs, ...rotatedSubs, ...extraLiked])).slice(0, 18);
+
+          const entries = [];
           if (selectedChannels.length > 0) {
             await Promise.all(
               selectedChannels.map(async (chId) => {
                 const uploadsId = `UU${chId.slice(2)}`;
                 try {
                   const plRes = await fetch(
-                    `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=3`,
+                    `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=4`,
                     { headers, cache: 'no-store' }
                   );
                   if (plRes.status === 401) throw new Error('AUTH_EXPIRED');
@@ -762,10 +845,10 @@
           }
 
           entries.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
-          const uniqueIds = Array.from(new Set(entries.map((e) => e.id)));
-          const topFreshIds = uniqueIds.slice(0, 6);
-          const variedIds = shuffleList(uniqueIds.slice(6, 28));
-          const pickedIds = [...topFreshIds, ...variedIds].slice(0, 20);
+          const uniqueIds = Array.from(new Set([...entries.map((e) => e.id), ...activityIds]));
+          const topFreshIds = uniqueIds.slice(0, 8);
+          const variedIds = shuffleList(uniqueIds.slice(8, 36));
+          const pickedIds = [...topFreshIds, ...variedIds].slice(0, 24);
 
           let accountVideos = [];
           if (pickedIds.length > 0) {
@@ -786,6 +869,58 @@
           }
 
           const seen = new Set(accountVideos.map((v) => v.id));
+
+          if (accountVideos.length < 20 && (likedTitles.length > 0 || subTitles.length > 0)) {
+            const seedQueries = shuffleArraySafe([
+              ...likedTitles.slice(0, 4).map((t) => t.split(/[|\-–(]/)[0].trim().slice(0, 45)),
+              ...subTitles.slice(0, 4),
+            ])
+              .filter((q) => q.length >= 3)
+              .slice(0, 2);
+
+            if (seedQueries.length > 0) {
+              const searchHits = await Promise.all(
+                seedQueries.map((q) =>
+                  fetch(
+                    `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(q)}`,
+                    { headers, cache: 'no-store' }
+                  )
+                    .then((r) => (r.ok ? r.json() : { items: [] }))
+                    .catch(() => ({ items: [] }))
+                )
+              );
+              const relIds = searchHits
+                .flatMap((r) => (r.items || []).map((it) => it.id?.videoId))
+                .filter((id) => VIDEO_ID_RE.test(id) && !seen.has(id))
+                .slice(0, 14);
+              if (relIds.length > 0) {
+                const relRes = await fetch(
+                  `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${encodeURIComponent(relIds.join(','))}`,
+                  { headers, cache: 'no-store' }
+                ).catch(() => null);
+                if (relRes && relRes.ok) {
+                  const rJson = await relRes.json();
+                  for (const v of shuffleList((rJson.items || []).map(mapYtVideoItem))) {
+                    if (VIDEO_ID_RE.test(v.id) && !seen.has(v.id)) {
+                      seen.add(v.id);
+                      accountVideos.push(v);
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          if (accountVideos.length >= 12) {
+            if (activeUid()) writeAccountCache(activeUid(), { homeVideos: accountVideos.slice(0, 24) });
+            return accountVideos.slice(0, 24);
+          }
+
+          const popRes = await fetch(
+            'https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=ID&maxResults=16',
+            { headers, cache: 'no-store' }
+          ).catch(() => null);
+          const popJson = popRes && popRes.ok ? await popRes.json() : { items: [] };
           const popList = shuffleList((popJson.items || []).map(mapYtVideoItem))
             .filter((v) => VIDEO_ID_RE.test(v.id) && !seen.has(v.id));
 
@@ -794,6 +929,10 @@
             writeAccountCache(activeUid(), { homeVideos: result });
           }
           return result;
+        }
+
+        function shuffleArraySafe(arr) {
+          return shuffleList(arr || []);
         }
 
         async function fetchFallbackAccountHomeFeed(channelIds) {
@@ -844,6 +983,8 @@
               } catch (e) {
                 if (e && e.message === 'AUTH_EXPIRED') {
                   handleExpiredOAuthSession();
+                } else if (e && e.ytInfo) {
+                  showAuthNotice(describeYtApiError(e.ytInfo));
                 }
               }
             }
@@ -1484,11 +1625,12 @@
           const headers = { Authorization: `Bearer ${token}` };
           const [chRes, subRes, likeRes, plRes, actVideos] = await Promise.all([
             fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers, cache: 'no-store' }),
-            fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=40', { headers, cache: 'no-store' }),
+            fetch('https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=50', { headers, cache: 'no-store' }),
             fetch('https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&myRating=like&maxResults=24', { headers, cache: 'no-store' }),
             fetch('https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=24', { headers, cache: 'no-store' }),
             fetchMyYouTubeActivity(token).catch((e) => {
               if (e && e.message === 'AUTH_EXPIRED') throw e;
+              if (e && e.ytInfo) throw e;
               return [];
             }),
           ]);
@@ -1497,6 +1639,17 @@
             handleExpiredOAuthSession();
             return false;
           }
+
+          for (const r of [chRes, subRes, likeRes, plRes]) {
+            if (!r.ok) {
+              const info = await parseYtApiError(r);
+              if (info.kind === 'api_disabled' || info.kind === 'scope_missing' || info.kind === 'quota') {
+                showAuthNotice(describeYtApiError(info));
+                return false;
+              }
+            }
+          }
+          showAuthNotice(null);
 
           if (chRes.ok) {
             const ch = await chRes.json();
@@ -1816,6 +1969,10 @@
                     if (Array.isArray(cached.subFeedVideos)) state.subFeedVideos = cached.subFeedVideos;
                     if (Array.isArray(cached.likedVideos)) state.likedVideos = cached.likedVideos;
                     if (Array.isArray(cached.playlists)) state.playlists = cached.playlists;
+                    if (Array.isArray(cached.homeVideos) && cached.homeVideos.length > 0 && state.videos.length === 0) {
+                      state.videos = cached.homeVideos;
+                      if (state.section === 'home') renderMain();
+                    }
 
                     renderHeaderAccount();
                     if (!state.accessToken) {
@@ -1825,6 +1982,8 @@
                           saveOAuthSession(freshTok, fbUser.uid, state.userProfile);
                           loadYouTubeAccountData(freshTok).catch(() => {});
                           if (state.section === 'home') loadCategoryFeed(state.category, true);
+                        } else if (state.subscriptions.length > 0 && state.section === 'home') {
+                          loadCategoryFeed(state.category, true);
                         }
                       }).catch(() => {});
                     }
@@ -1845,7 +2004,7 @@
           ensureFirebaseLoaded().catch(() => {});
         }
 
-        function triggerGoogleLogin() {
+        function triggerGoogleLogin(emailHint) {
           if (state.isLoggingIn) return;
           state.accountMenuOpen = false;
           showAuthNotice(null);
@@ -1858,14 +2017,15 @@
           state.isLoggingIn = true;
           renderHeaderAccount();
 
+          const hint = typeof emailHint === 'string' && emailHint ? emailHint : undefined;
           if (preloadedFb) {
-            runFirebasePopupLogin();
+            runFirebasePopupLogin(hint);
             return;
           }
 
           ensureFirebaseLoaded()
             .then(() => {
-              runFirebasePopupLogin();
+              runFirebasePopupLogin(hint);
             })
             .catch(() => {
               state.isLoggingIn = false;
@@ -1874,13 +2034,20 @@
             });
         }
 
-        function runFirebasePopupLogin() {
+        function runFirebasePopupLogin(emailHint) {
           if (!preloadedFb) return;
-          const { authMod, fbAuth, provider } = preloadedFb;
+          const { authMod, fbAuth } = preloadedFb;
+          const authProvider = new authMod.GoogleAuthProvider();
+          authProvider.addScope('https://www.googleapis.com/auth/youtube.readonly');
+          if (emailHint) {
+            authProvider.setCustomParameters({ login_hint: emailHint, include_granted_scopes: 'true' });
+          } else {
+            authProvider.setCustomParameters({ prompt: 'select_account', include_granted_scopes: 'true' });
+          }
           state.isLoggingIn = true;
           renderHeaderAccount();
           authMod
-            .signInWithPopup(fbAuth, provider)
+            .signInWithPopup(fbAuth, authProvider)
             .then(async (res) => {
               const cred = authMod.GoogleAuthProvider.credentialFromResult(res);
               if (!cred || !cred.accessToken) {
@@ -1950,7 +2117,22 @@
         function renderHeaderAccount() {
           const btn = document.getElementById('btn-account-header');
           const dd = document.getElementById('account-dropdown');
+          const syncBanner = document.getElementById('sync-needed-banner');
+          const syncText = document.getElementById('sync-needed-text');
+          const syncBtn = document.getElementById('btn-sync-banner');
           if (!btn || !dd) return;
+
+          if (syncBanner && syncText && syncBtn) {
+            if (isAccountLoggedIn() && !state.accessToken && state.section !== 'watch') {
+              const nm = state.userProfile?.title || state.accountSession?.displayName || 'Akun YouTube';
+              syncText.textContent = `Akun ${nm} tetap login. Klik Sinkronkan YouTube agar Beranda, Langganan, Video Disukai, dan Playlist menarik data terbaru dari YouTube.`;
+              syncBtn.disabled = state.isLoggingIn;
+              syncBtn.textContent = state.isLoggingIn ? 'Menyinkronkan...' : 'Sinkronkan YouTube';
+              syncBanner.classList.remove('hidden');
+            } else {
+              syncBanner.classList.add('hidden');
+            }
+          }
 
           if (isAccountLoggedIn()) {
             const title = state.userProfile?.title || state.accountSession?.displayName || 'Akun YouTube';
@@ -1975,16 +2157,16 @@
             head.appendChild(
               el(
                 'p',
-                'text-[11px] text-emerald-400 mt-0.5',
-                state.accessToken ? 'Akun YouTube tersinkron' : 'Login aktif · Feed tersinkron'
+                `text-[11px] mt-0.5 ${state.accessToken ? 'text-emerald-400' : 'text-amber-300'}`,
+                state.accessToken ? 'Akun YouTube tersinkron' : 'Login aktif · Perlu sinkron token'
               )
             );
             dd.appendChild(head);
 
             if (!state.accessToken) {
-              const resyncBtn = el('button', 'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-200 hover:bg-white/[0.06] text-left', 'Sinkron Ulang Token YouTube');
+              const resyncBtn = el('button', 'w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-emerald-300 hover:bg-emerald-500/10 text-left', 'Sinkron Ulang Token YouTube');
               resyncBtn.type = 'button';
-              resyncBtn.onclick = triggerGoogleLogin;
+              resyncBtn.onclick = () => triggerGoogleLogin(state.accountSession?.email);
               dd.appendChild(resyncBtn);
             }
 
@@ -2465,49 +2647,78 @@
               const box = el('div', 'rounded-2xl border border-white/[0.08] bg-[#13161C] p-8 max-w-xl space-y-4');
               box.appendChild(el('p', 'text-sm text-slate-300 leading-relaxed', 'Menu ini opsional untuk pengguna yang masuk akun YouTube. Anda tetap dapat menggunakan Beranda, Pencarian, Mode Audio, dan Mini-Player tanpa login.'));
               const loginBtn = el('button', 'px-4 py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white', 'Login Akun YouTube');
-              loginBtn.onclick = triggerGoogleLogin;
+              loginBtn.onclick = () => triggerGoogleLogin();
               box.appendChild(loginBtn);
               wrap.appendChild(box);
             } else if (state.section === 'liked') {
-              if (state.likedVideos.length === 0) {
-                wrap.appendChild(el('p', 'text-sm text-slate-400', 'Belum ada video yang disukai atau sedang menyinkronkan dengan akun YouTube...'));
+              if (state.likedVideos.length === 0 && !state.accessToken) {
+                const box = el('div', 'rounded-2xl border border-white/[0.08] bg-[#13161C] p-6 max-w-xl space-y-3');
+                box.appendChild(el('p', 'text-sm text-slate-300', 'Akun Anda masih login, namun token akses YouTube perlu disegarkan untuk memuat Video Disukai.'));
+                const btn = el('button', 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white', 'Sinkronkan Video Disukai');
+                btn.onclick = () => triggerGoogleLogin(state.accountSession?.email);
+                box.appendChild(btn);
+                wrap.appendChild(box);
+              } else if (state.likedVideos.length === 0) {
+                wrap.appendChild(el('p', 'text-sm text-slate-400', 'Belum ada video yang disukai di akun YouTube ini.'));
               } else {
                 const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
                 state.likedVideos.forEach((v) => grid.appendChild(createVideoCard(v, state.likedVideos, false)));
                 wrap.appendChild(grid);
               }
             } else if (state.section === 'subscriptions') {
-              const strip = el('div', 'flex flex-wrap gap-4');
-              state.subscriptions.forEach((s) => {
-                const item = el('button', 'flex items-center gap-3 p-3 rounded-xl bg-[#13161C] border border-white/[0.08] hover:border-white/[0.2] w-64 text-left');
-                item.type = 'button';
-                const img = document.createElement('img');
-                img.src = s.thumb;
-                img.alt = s.title;
-                img.referrerPolicy = 'no-referrer';
-                img.className = 'w-10 h-10 rounded-full object-cover';
-                item.append(img, el('span', 'text-xs font-semibold text-white truncate', s.title));
-                item.onclick = () => openSubscriptionChannel(s);
-                strip.appendChild(item);
-              });
-              wrap.appendChild(strip);
-              if (state.subFeedVideos.length > 0) {
-                wrap.appendChild(el('h2', 'font-display text-lg font-semibold text-white pt-2', 'Upload Terbaru Langganan'));
-                const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
-                state.subFeedVideos.forEach((v) => grid.appendChild(createVideoCard(v, state.subFeedVideos, false)));
-                wrap.appendChild(grid);
+              if (state.subscriptions.length === 0 && !state.accessToken) {
+                const box = el('div', 'rounded-2xl border border-white/[0.08] bg-[#13161C] p-6 max-w-xl space-y-3');
+                box.appendChild(el('p', 'text-sm text-slate-300', 'Akun Anda masih login, namun token akses YouTube perlu disegarkan untuk memuat daftar Langganan.'));
+                const btn = el('button', 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white', 'Sinkronkan Langganan');
+                btn.onclick = () => triggerGoogleLogin(state.accountSession?.email);
+                box.appendChild(btn);
+                wrap.appendChild(box);
+              } else if (state.subscriptions.length === 0) {
+                wrap.appendChild(el('p', 'text-sm text-slate-400', 'Akun YouTube ini belum memiliki channel langganan.'));
+              } else {
+                const strip = el('div', 'flex flex-wrap gap-4');
+                state.subscriptions.forEach((s) => {
+                  const item = el('button', 'flex items-center gap-3 p-3 rounded-xl bg-[#13161C] border border-white/[0.08] hover:border-white/[0.2] w-64 text-left');
+                  item.type = 'button';
+                  const img = document.createElement('img');
+                  img.src = s.thumb;
+                  img.alt = s.title;
+                  img.referrerPolicy = 'no-referrer';
+                  img.className = 'w-10 h-10 rounded-full object-cover';
+                  item.append(img, el('span', 'text-xs font-semibold text-white truncate', s.title));
+                  item.onclick = () => openSubscriptionChannel(s);
+                  strip.appendChild(item);
+                });
+                wrap.appendChild(strip);
+                if (state.subFeedVideos.length > 0) {
+                  wrap.appendChild(el('h2', 'font-display text-lg font-semibold text-white pt-2', 'Upload Terbaru Langganan'));
+                  const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-7');
+                  state.subFeedVideos.forEach((v) => grid.appendChild(createVideoCard(v, state.subFeedVideos, false)));
+                  wrap.appendChild(grid);
+                }
               }
             } else {
-              const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5');
-              state.playlists.forEach((pl) => {
-                const card = el('button', 'text-left rounded-xl bg-[#13161C] border border-white/[0.08] hover:border-white/[0.2] overflow-hidden p-4 space-y-2');
-                card.type = 'button';
-                card.appendChild(el('h3', 'text-sm font-semibold text-white', pl.title));
-                card.appendChild(el('p', 'text-xs text-slate-400 font-mono-num', `${pl.count} video`));
-                card.onclick = () => openPlaylist(pl);
-                grid.appendChild(card);
-              });
-              wrap.appendChild(grid);
+              if (state.playlists.length === 0 && !state.accessToken) {
+                const box = el('div', 'rounded-2xl border border-white/[0.08] bg-[#13161C] p-6 max-w-xl space-y-3');
+                box.appendChild(el('p', 'text-sm text-slate-300', 'Akun Anda masih login, namun token akses YouTube perlu disegarkan untuk memuat Playlist.'));
+                const btn = el('button', 'px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white', 'Sinkronkan Playlist');
+                btn.onclick = () => triggerGoogleLogin(state.accountSession?.email);
+                box.appendChild(btn);
+                wrap.appendChild(box);
+              } else if (state.playlists.length === 0) {
+                wrap.appendChild(el('p', 'text-sm text-slate-400', 'Belum ada playlist di akun YouTube ini.'));
+              } else {
+                const grid = el('div', 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5');
+                state.playlists.forEach((pl) => {
+                  const card = el('button', 'text-left rounded-xl bg-[#13161C] border border-white/[0.08] hover:border-white/[0.2] overflow-hidden p-4 space-y-2');
+                  card.type = 'button';
+                  card.appendChild(el('h3', 'text-sm font-semibold text-white', pl.title));
+                  card.appendChild(el('p', 'text-xs text-slate-400 font-mono-num', `${pl.count} video`));
+                  card.onclick = () => openPlaylist(pl);
+                  grid.appendChild(card);
+                });
+                wrap.appendChild(grid);
+              }
             }
           } else if (state.section === 'playlistDetail') {
             const top = el('div', 'flex flex-wrap items-center justify-between gap-4');
@@ -2660,6 +2871,7 @@
         }
 
         document.getElementById('btn-close-notice').onclick = () => showAuthNotice(null);
+        document.getElementById('btn-sync-banner').onclick = () => triggerGoogleLogin(state.accountSession?.email);
         document.getElementById('btn-menu').onclick = () => document.getElementById('mobile-drawer').classList.remove('hidden');
         document.getElementById('btn-close-drawer').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
         document.getElementById('mobile-drawer-backdrop').onclick = () => document.getElementById('mobile-drawer').classList.add('hidden');
